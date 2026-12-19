@@ -1,6 +1,11 @@
 export default {
     rules: {
         'vitest/expect-expect': 'error',
+        'eslint/no-unused-vars': [
+            'error',
+            { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
+        ],
+        'typescript/consistent-type-imports': 'warn',
         complexity: 'error',
         'import/no-cycle': ['error', { maxDepth: 3 }],
         'typescript/no-floating-promises': 'error',
@@ -8,7 +13,7 @@ export default {
         '@typescript-eslint/no-deprecated': 'warn',
         'typescript/no-explicit-any': 'error',
         'typescript/consistent-type-definitions': ['warn', 'type'],
-        'id-length': ['warn', { exceptions: ['T', 'K', 'j'] }],
+        'id-length': ['warn', { exceptions: ['T', 'K', 'j', '$', 'i', '_'] }],
         'max-lines-per-function': ['error', { skipBlankLines: true, skipComments: true }],
         'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
         'import/prefer-default-export': 'off',
