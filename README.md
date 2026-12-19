@@ -50,4 +50,4 @@ export default {
 
 ## Publishing
 
-Publishing is triggered when a GitHub Release is published. Configure npm trusted publishing for the `victory-sokolov/oxc-config` repository and the `publish.yml` workflow, then create a release for the package version (for example, tag `v0.1.0`). The workflow calls the reusable [npm publish workflow](https://github.com/victory-sokolov/github-actions/blob/main/.github/workflows/npm-publish.yml) and publishes with provenance without an npm token.
+The `publish.yml` workflow uses the existing [NPM Release action](https://github.com/victory-sokolov/github-actions/tree/main/.github/actions/npm-release) when changes reach `main`. Semantic-release uses the `main` branch in `.releaserc.json`; use Conventional Commits and configure an `NPM_TOKEN` repository secret. It publishes the scoped package with public access.
