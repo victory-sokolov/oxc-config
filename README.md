@@ -19,13 +19,22 @@ import sharedConfig from '@vsokolov/oxc-config/oxlint'
 import { defineConfig } from 'oxlint'
 
 export default defineConfig({
-    extends: [sharedConfig]
+    extends: [sharedConfig],
+    ignorePatterns: sharedConfig.ignorePatterns
 })
 ```
 
 Add project-specific rules, ignores, globals, or settings in this local config.
 
 The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Functions are limited to 100 lines and files to 400 lines, excluding blank lines and comments. Complexity and type-aware checks remain enabled.
+
+### Shared ignore patterns
+
+The base preset excludes `tests`, `__tests__`, `dist`, `.claude`, `.agents`, and `node_modules` directories anywhere in the project using recursive globs. Oxlint does not inherit `ignorePatterns` through `extends`, so reference the shared array directly in each root or nested configuration. This avoids repeating the glob list and works for both root and workspace invocations.
+
+For additional project-specific exclusions, use `ignorePatterns: [...sharedConfig.ignorePatterns, '**/coverage/**']`. In nested workspace configs that import the root config, use `ignorePatterns: rootConfig.ignorePatterns` (or spread it to append local exclusions).
+
+Co-located `*.test.ts` and `*.test.tsx` files outside ignored directories remain linted.
 
 ### Optional framework presets
 
@@ -49,7 +58,8 @@ import reactNative from '@vsokolov/oxc-config/oxlint/react-native'
 import { defineConfig } from 'oxlint'
 
 export default defineConfig({
-    extends: [baseConfig, reactNative]
+    extends: [baseConfig, reactNative],
+    ignorePatterns: baseConfig.ignorePatterns
 })
 ```
 
@@ -65,7 +75,8 @@ import drizzle from '@vsokolov/oxc-config/oxlint/drizzle'
 import { defineConfig } from 'oxlint'
 
 export default defineConfig({
-    extends: [baseConfig, drizzle]
+    extends: [baseConfig, drizzle],
+    ignorePatterns: baseConfig.ignorePatterns
 })
 ```
 
@@ -80,6 +91,7 @@ import { defineConfig } from 'oxlint'
 
 export default defineConfig({
     extends: [baseConfig, nextjs],
+    ignorePatterns: baseConfig.ignorePatterns,
     settings: {
         next: { rootDir: '.' }
     }
