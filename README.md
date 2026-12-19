@@ -1,4 +1,4 @@
-# `@victory-sokolov/oxc-config`
+# `@vsokolov/oxc-config`
 
 Shared Oxlint and Oxfmt configuration presets.
 
@@ -7,7 +7,7 @@ Shared Oxlint and Oxfmt configuration presets.
 Install the tools and the config package in each project:
 
 ```sh
-npm install --save-dev oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @victory-sokolov/oxc-config
+npm install --save-dev oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @vsokolov/oxc-config
 ```
 
 ## Oxlint
@@ -15,7 +15,7 @@ npm install --save-dev oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @victo
 Create `oxlint.config.ts` in the project root:
 
 ```ts
-import sharedConfig from '@victory-sokolov/oxc-config/oxlint'
+import sharedConfig from '@vsokolov/oxc-config/oxlint'
 import { defineConfig } from 'oxlint'
 
 export default defineConfig({
@@ -30,7 +30,7 @@ Add project-specific rules, ignores, globals, or settings in this local config.
 Create `oxfmt.config.ts` in the project root:
 
 ```ts
-import sharedConfig from '@victory-sokolov/oxc-config/oxfmt'
+import sharedConfig from '@vsokolov/oxc-config/oxfmt'
 
 export default sharedConfig
 ```
@@ -40,7 +40,7 @@ The `$schema` entry from the JSON config is omitted because it is an editor hint
 To override shared options, spread the preset and set the project-specific value:
 
 ```ts
-import sharedConfig from '@victory-sokolov/oxc-config/oxfmt'
+import sharedConfig from '@vsokolov/oxc-config/oxfmt'
 
 export default {
     ...sharedConfig,
