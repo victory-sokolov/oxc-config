@@ -1,4 +1,14 @@
 export default {
+    ignorePatterns: [
+        '**/tests/**',
+        '**/dist/**',
+        '**/build/**',
+        '**/coverage/**',
+        '**/__tests__/**',
+        '**/.claude/**',
+        '**/.agents/**',
+        '**/node_modules/**'
+    ],
     rules: {
         'vitest/expect-expect': 'error',
         'eslint/no-unused-vars': [

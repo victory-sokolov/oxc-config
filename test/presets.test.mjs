@@ -20,6 +20,19 @@ test('base includes reusable TypeScript rules without framework JS plugins', () 
     ])
 })
 
+test('base ignores common directories at every depth', () => {
+    assert.deepEqual(base.ignorePatterns, [
+        '**/tests/**',
+        '**/dist/**',
+        '**/build/**',
+        '**/coverage/**',
+        '**/__tests__/**',
+        '**/.claude/**',
+        '**/.agents/**',
+        '**/node_modules/**'
+    ])
+})
+
 test('React Native rules are opt-in', () => {
     assert.deepEqual(reactNative.jsPlugins, [
         { name: 'react-native', specifier: 'oxlint-plugin-react-native' }
