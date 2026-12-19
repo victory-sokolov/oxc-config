@@ -25,32 +25,7 @@ export default defineConfig({
 
 Add project-specific rules, ignores, globals, or settings in this local config.
 
-The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `# `@vsokolov/oxc-config`
-
-Shared Oxlint and Oxfmt configuration presets.
-
-## Install
-
-Install the tools and the config package in each project:
-
-```sh
-npm install --save-dev oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @vsokolov/oxc-config
-```
-
-## Oxlint
-
-Create `oxlint.config.mts` in the project root (or `oxlint.config.ts` in an ESM project):
-
-```ts
-import sharedConfig from '@vsokolov/oxc-config/oxlint'
-import { defineConfig } from 'oxlint'
-
-export default defineConfig({
-    extends: [sharedConfig]
-})
-```
-
-, and `_`. Existing complexity, file-length, and type-aware checks remain enabled.
+The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Existing complexity, file-length, and type-aware checks remain enabled.
 
 ### Optional framework presets
 
