@@ -1,0 +1,49 @@
+export default {
+    rules: {
+        'vitest/expect-expect': 'error',
+        complexity: 'error',
+        'import/no-cycle': ['error', { maxDepth: 3 }],
+        'typescript/no-floating-promises': 'error',
+        'typescript/no-unsafe-assignment': 'warn',
+        '@typescript-eslint/no-deprecated': 'warn',
+        'typescript/no-explicit-any': 'error',
+        'typescript/consistent-type-definitions': ['warn', 'type'],
+        'id-length': ['warn', { exceptions: ['T', 'K', 'j'] }],
+        'max-lines-per-function': ['error', { skipBlankLines: true, skipComments: true }],
+        'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+        'import/prefer-default-export': 'off',
+        'import/no-named-export': 'off',
+        'import/group-exports': 'off',
+        'import/exports-last': 'off'
+    },
+    plugins: [
+        'jest',
+        'import',
+        'typescript',
+        'react',
+        'oxc',
+        'unicorn',
+        'node',
+        'vitest'
+    ],
+    jsPlugins: ['eslint-plugin-sonarjs'],
+    options: {
+        typeAware: true,
+        typeCheck: true
+    },
+    env: {
+        browser: true,
+        es2021: true,
+        node: true,
+        builtin: true
+    },
+    categories: {
+        correctness: 'error',
+        suspicious: 'warn',
+        pedantic: 'warn',
+        perf: 'warn',
+        restriction: 'warn',
+        style: 'warn',
+        nursery: 'warn'
+    }
+}

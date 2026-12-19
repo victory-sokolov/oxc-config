@@ -1,0 +1,38 @@
+{
+    "name": "@victory-sokolov/oxc-config",
+    "version": "0.1.0",
+    "description": "Shared Oxlint and Oxfmt configuration",
+    "keywords": [
+        "config",
+        "oxc",
+        "oxfmt",
+        "oxlint"
+    ],
+    "homepage": "https://github.com/victory-sokolov/oxc-config#readme",
+    "bugs": {
+        "url": "https://github.com/victory-sokolov/oxc-config/issues"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/victory-sokolov/oxc-config.git"
+    },
+    "files": [
+        "oxlint.config.mjs",
+        "oxfmt.config.mjs",
+        "README.md",
+        "LICENSE"
+    ],
+    "type": "module",
+    "exports": {
+        "./oxlint": "./oxlint.config.mjs",
+        "./oxfmt": "./oxfmt.config.mjs"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "peerDependencies": {
+        "eslint-plugin-sonarjs": "^4.2.3",
+        "oxlint-tsgolint": "^7.1.2000"
+    }
+}
