@@ -14,7 +14,10 @@ export default {
         'typescript/no-explicit-any': 'error',
         'typescript/consistent-type-definitions': ['warn', 'type'],
         'id-length': ['warn', { exceptions: ['T', 'K', 'j', '$', 'i', '_'] }],
-        'max-lines-per-function': ['error', { skipBlankLines: true, skipComments: true }],
+        'max-lines-per-function': [
+            'error',
+            { skipBlankLines: true, skipComments: true, max: 100 }
+        ],
         'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
         'import/prefer-default-export': 'off',
         'import/no-named-export': 'off',

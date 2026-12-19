@@ -25,7 +25,7 @@ export default defineConfig({
 
 Add project-specific rules, ignores, globals, or settings in this local config.
 
-The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Existing complexity, file-length, and type-aware checks remain enabled.
+The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Functions are limited to 100 lines and files to 400 lines, excluding blank lines and comments. Complexity and type-aware checks remain enabled.
 
 ### Optional framework presets
 

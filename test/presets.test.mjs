@@ -14,6 +14,10 @@ test('base includes reusable TypeScript rules without framework JS plugins', () 
     assert.deepEqual(base.rules['id-length'][1].exceptions, ['T', 'K', 'j', '$', 'i', '_'])
     assert.deepEqual(base.jsPlugins, ['eslint-plugin-sonarjs'])
     assert.equal(base.categories.correctness, 'error')
+    assert.deepEqual(base.rules['max-lines-per-function'], [
+        'error',
+        { skipBlankLines: true, skipComments: true, max: 100 }
+    ])
 })
 
 test('React Native rules are opt-in', () => {
