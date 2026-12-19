@@ -19,6 +19,9 @@
     },
     "files": [
         "oxlint.config.mjs",
+        "oxlint.react-native.config.mjs",
+        "oxlint.drizzle.config.mjs",
+        "oxlint.nextjs.config.mjs",
         "oxfmt.config.mjs",
         "README.md",
         "LICENSE"
@@ -26,6 +29,9 @@
     "type": "module",
     "exports": {
         "./oxlint": "./oxlint.config.mjs",
+        "./oxlint/react-native": "./oxlint.react-native.config.mjs",
+        "./oxlint/drizzle": "./oxlint.drizzle.config.mjs",
+        "./oxlint/nextjs": "./oxlint.nextjs.config.mjs",
         "./oxfmt": "./oxfmt.config.mjs"
     },
     "publishConfig": {
@@ -35,12 +41,21 @@
         "semantic-release": "21.1.2"
     },
     "peerDependencies": {
+        "@typescript-eslint/utils": "^8.72.2",
+        "eslint-plugin-drizzle": "^0.2.3",
         "eslint-plugin-sonarjs": "^4.2.3",
         "oxfmt": "^0.83.0",
         "oxlint": "^1.98.0",
-        "oxlint-tsgolint": "^7.1.2000"
+        "oxlint-tsgolint": "^7.1.2000",
+        "oxlint-plugin-react-native": "^0.2.44"
     },
     "peerDependenciesMeta": {
+        "@typescript-eslint/utils": {
+            "optional": true
+        },
+        "eslint-plugin-drizzle": {
+            "optional": true
+        },
         "oxlint": {
             "optional": true
         },
@@ -52,6 +67,12 @@
         },
         "oxlint-tsgolint": {
             "optional": true
+        },
+        "oxlint-plugin-react-native": {
+            "optional": true
         }
+    },
+    "scripts": {
+        "test": "node --test"
     }
 }
