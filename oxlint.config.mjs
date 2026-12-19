@@ -2,6 +2,8 @@ export default {
     ignorePatterns: [
         '**/tests/**',
         '**/dist/**',
+        '**/build/**',
+        '**/coverage/**',
         '**/__tests__/**',
         '**/.claude/**',
         '**/.agents/**',

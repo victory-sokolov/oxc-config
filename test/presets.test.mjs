@@ -24,6 +24,8 @@ test('base ignores common directories at every depth', () => {
     assert.deepEqual(base.ignorePatterns, [
         '**/tests/**',
         '**/dist/**',
+        '**/build/**',
+        '**/coverage/**',
         '**/__tests__/**',
         '**/.claude/**',
         '**/.agents/**',
