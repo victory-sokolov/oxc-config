@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: victory-sokolov/github-actions/.github/actions/npm-release@main
+        with:
+          package-manager: npm
+          registry: npm
+          node-version: '24'
+          npm-access: public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
