@@ -43,7 +43,7 @@ Use only the presets appropriate for each workspace; they are intended to extend
 | Preset | Purpose | Additional dev dependencies |
 | --- | --- | --- |
 | `@vsokolov/oxc-config/oxlint/react-native` | React Native inline styles, color literals, redundant style arrays, and unused styles | `oxlint-plugin-react-native` |
-| `@vsokolov/oxc-config/oxlint/drizzle` | Prevent unqualified `db.update()` and `db.delete()` calls | `eslint-plugin-drizzle`, `@typescript-eslint/utils` |
+| `@vsokolov/oxc-config/oxlint/drizzle` | Require scoped mutations and detect unsafe SQL and mass assignment | `eslint-plugin-drizzle`, `@typescript-eslint/utils`, `oxlint-plugin-drizzle-security` |
 | `@vsokolov/oxc-config/oxlint/nextjs` | Enable the built-in Next.js plugin and modern JSX transform | None |
 
 For an Expo / React Native workspace, install `oxlint-plugin-react-native`:
@@ -63,10 +63,12 @@ export default defineConfig({
 })
 ```
 
-For a server workspace using Drizzle:
+For a server workspace using Drizzle (Node.js 22.13 or newer for the security plugin):
 
 ```sh
-bun add -d eslint-plugin-drizzle @typescript-eslint/utils
+npm install --save-dev eslint-plugin-drizzle @typescript-eslint/utils oxlint-plugin-drizzle-security
+# Or with Bun:
+bun add -d eslint-plugin-drizzle @typescript-eslint/utils oxlint-plugin-drizzle-security
 ```
 
 ```ts
@@ -80,7 +82,7 @@ export default defineConfig({
 })
 ```
 
-The Drizzle preset targets the conventional database variable `db`. Override `drizzleObjectName` on both rules if your database handle has a different name.
+The official Drizzle rules target the conventional database variable `db`. Override `drizzleObjectName` on both official rules if your database handle has a different name. The security plugin also checks for unscoped mutations, unsafe raw SQL, unsafe identifier interpolation, and mass assignment. All six rules are enabled as errors; the mutation checks can report the same unsafe call from both plugins. These checks complement, rather than replace, parameterized queries, authorization, and input validation.
 
 For a Next.js workspace:
 

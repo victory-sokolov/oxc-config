@@ -44,15 +44,24 @@ test('React Native rules are opt-in', () => {
     assert.equal(reactNative.rules['react/react-in-jsx-scope'], 'off')
 })
 
-test('Drizzle checks require WHERE for db updates and deletes', () => {
+test('Drizzle checks require WHERE for db updates and deletes and enable security rules', () => {
     assert.deepEqual(drizzle.jsPlugins, [
-        { name: 'drizzle', specifier: 'eslint-plugin-drizzle' }
+        { name: 'drizzle', specifier: 'eslint-plugin-drizzle' },
+        { name: 'drizzle-security', specifier: 'oxlint-plugin-drizzle-security' }
     ])
     for (const rule of ['enforce-delete-with-where', 'enforce-update-with-where']) {
         assert.deepEqual(drizzle.rules[`drizzle/${rule}`], [
             'error',
             { drizzleObjectName: ['db'] }
         ])
+    }
+    for (const rule of [
+        'no-mass-assignment',
+        'no-raw-identifier-interpolation',
+        'no-unsafe-query',
+        'no-unscoped-mutation'
+    ]) {
+        assert.equal(drizzle.rules[`drizzle-security/${rule}`], 'error')
     }
 })
 
