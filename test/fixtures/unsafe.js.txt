@@ -1,0 +1,48 @@
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import fs from 'node:fs';
+import { exec } from 'node:child_process';
+const db = drizzle(connection);
+db.delete(users);
+db.update(users).set({ active: false });
+db.insert(users).values(req.body);
+sql.raw('SELECT * FROM users WHERE id = ' + req.query.id);
+const query = sql`SELECT * FROM ${req.query.table}`;
+export function evaluate(input) { return eval(input); }
+export function regex(input) { return new RegExp(input); }
+export const unsafe = /(a+)+$/;
+export function read(filename) { return fs.readFileSync(filename); }
+export function execute(command) { return exec(command); }
+export function duplicate(value) {
+    if (value === 1) return 'first';
+    else if (value === 1) return 'second';
+    return 'third';
+}
+export const a = 'repeated example string';
+export const b = 'repeated example string';
+export const c = 'repeated example string';
+export function f1(value) {
+    const result = value + 1;
+    console.log(result);
+    return result;
+}
+export function f2(value) {
+    const result = value + 1;
+    console.log(result);
+    return result;
+}
+export function nested(a, b, c) { return a ? (b ? 1 : 2) : c; }
+export function complex(flags) {
+    if (flags[0]) {
+        if (flags[1]) {
+            if (flags[2]) {
+                if (flags[3]) {
+                    if (flags[4]) {
+                        if (flags[5]) return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}

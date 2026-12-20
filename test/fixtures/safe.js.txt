@@ -1,0 +1,8 @@
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+const db = drizzle(connection);
+db.delete(users).where(eq(users.id, userId));
+db.update(users).set({ active: false }).where(eq(users.id, userId));
+db.insert(users).values({ name: req.body.name });
+export const query = sql`SELECT * FROM users WHERE id = ${userId}`;
+export const safe = /^a+$/;

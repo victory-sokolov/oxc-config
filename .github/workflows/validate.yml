@@ -1,0 +1,30 @@
+name: Validate
+
+on:
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: validate-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: victory-sokolov/github-actions/.github/actions/node-deps-cache@main
+              with:
+                  package-manager: bun
+                  node-version: '24'
+
+            - name: Validate presets and declarations
+              run: bun run build
+
+            - name: Validate isolated package consumer
+              run: bun run test:package

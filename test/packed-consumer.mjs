@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    writeFileSync
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const consumer = mkdtempSync(join(tmpdir(), 'oxc-config-consumer-'));
+
+function write(name, content) {
+    writeFileSync(join(consumer, name), content);
+}
+
+function run(command, args, cwd = consumer) {
+    return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'pipe' });
+}
+
+function lint(path) {
+    const result = spawnSync(
+        'node',
+        [join(consumer, 'node_modules/oxlint/bin/oxlint'), '--format', 'json', path],
+        { cwd: consumer, encoding: 'utf8' }
+    );
+
+    assert.ok([0, 1].includes(result.status), result.stderr);
+    assert.match(result.stdout, /^\s*\{/, result.stdout + result.stderr);
+    return JSON.parse(result.stdout).diagnostics;
+}
+
+try {
+    run(
+        'bun',
+        ['pm', 'pack', '--ignore-scripts', '--filename', join(consumer, 'config.tgz')],
+        root
+    );
+    const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    write(
+        'package.json',
+        JSON.stringify({
+            name: 'oxc-config-consumer',
+            private: true,
+            type: 'module',
+            devDependencies: {
+                '@vsokolov/oxc-config': 'file:./config.tgz',
+                oxlint: manifest.devDependencies.oxlint,
+                oxfmt: manifest.devDependencies.oxfmt,
+                typescript: manifest.devDependencies.typescript
+            }
+        })
+    );
+    run('bun', ['install', '--linker', 'isolated', '--ignore-scripts']);
+
+    for (const plugin of Object.keys(manifest.dependencies)) {
+        assert.ok(
+            !existsSync(join(consumer, 'node_modules', plugin)),
+            `Consumer unexpectedly hoisted ${plugin}`
+        );
+    }
+
+    write(
+        'oxlint.config.ts',
+        `
+        import { createConfig } from '@vsokolov/oxc-config';
+        export default createConfig({
+            presets: ['drizzle', 'react-native', 'nextjs', 'security'],
+            options: { typeAware: false, typeCheck: false },
+            ignorePatterns: ['**/generated/**']
+        });
+    `
+    );
+    write(
+        'oxfmt.config.ts',
+        `
+        import config from '@vsokolov/oxc-config/oxfmt';
+        export default config;
+    `
+    );
+    write('unsafe.js', readFileSync(join(root, 'test/fixtures/unsafe.js.txt'), 'utf8'));
+
+    const diagnostics = lint('unsafe.js');
+    const codes = new Set(diagnostics.map(({ code }) => code));
+    for (const code of [
+        'drizzle(enforce-delete-with-where)',
+        'drizzle(enforce-update-with-where)',
+        'drizzle-security(no-unscoped-mutation)',
+        'drizzle-security(no-unsafe-query)',
+        'drizzle-security(no-mass-assignment)',
+        'drizzle-security(no-raw-identifier-interpolation)',
+        'security(detect-eval-with-expression)',
+        'security(detect-unsafe-regex)',
+        'security(detect-non-literal-regexp)',
+        'security(detect-non-literal-fs-filename)',
+        'security(detect-child-process)',
+        'sonarjs(cognitive-complexity)',
+        'sonarjs(no-duplicate-string)',
+        'sonarjs(no-identical-functions)',
+        'sonarjs(no-identical-conditions)',
+        'sonarjs(no-nested-conditional)'
+    ]) {
+        assert.ok(codes.has(code), `Missing ${code}: ${[...codes].join(', ')}`);
+    }
+
+    write('safe.js', readFileSync(join(root, 'test/fixtures/safe.js.txt'), 'utf8'));
+    assert.deepEqual(
+        lint('safe.js').filter(({ code }) => /^(drizzle|security|sonarjs)/.test(code)),
+        []
+    );
+
+    mkdirSync(join(consumer, 'apps/server/generated'), { recursive: true });
+    mkdirSync(join(consumer, 'apps/server/.claude'), { recursive: true });
+    write('apps/server/generated/ignored.js', 'eval(input);');
+    write('apps/server/.claude/ignored.js', 'eval(input);');
+    write('apps/server/checked.js', 'eval(input);');
+    const nested = lint('apps/server');
+    assert.ok(
+        nested.some(
+            ({ filename, code }) =>
+                filename.endsWith('checked.js') &&
+                code === 'security(detect-eval-with-expression)'
+        )
+    );
+    assert.ok(!nested.some(({ filename }) => filename.endsWith('ignored.js')));
+
+    write(
+        'oxlint.config.ts',
+        `
+        import { createConfig } from '@vsokolov/oxc-config';
+        export default createConfig({
+            presets: ['security'],
+            options: { typeAware: false, typeCheck: false },
+            rules: { 'security/detect-eval-with-expression': 'off' }
+        });
+    `
+    );
+    assert.ok(
+        !lint('apps/server/checked.js').some(
+            ({ code }) => code === 'security(detect-eval-with-expression)'
+        )
+    );
+
+    write(
+        'oxlint.config.ts',
+        `
+        import { createConfig } from '@vsokolov/oxc-config';
+        export default createConfig({ options: { typeAware: false, typeCheck: false } });
+    `
+    );
+    assert.ok(
+        !lint('apps/server/checked.js').some(({ code }) => code.startsWith('security('))
+    );
+
+    write(
+        'apps/server/oxlint.config.ts',
+        `
+        import { createConfig } from '@vsokolov/oxc-config';
+        export default createConfig({ scope: 'workspace', presets: ['security'], ignorePatterns: ['**/generated/**'] });
+    `
+    );
+    const nestedConfig = lint('apps/server');
+    assert.ok(
+        nestedConfig.some(
+            ({ filename, code }) =>
+                filename.endsWith('checked.js') &&
+                code === 'security(detect-eval-with-expression)'
+        )
+    );
+    assert.ok(!nestedConfig.some(({ filename }) => filename.endsWith('ignored.js')));
+
+    write('format.ts', 'const result={foo:"bar"}\n');
+    run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'format.ts']);
+    assert.equal(
+        readFileSync(join(consumer, 'format.ts'), 'utf8'),
+        "const result = { foo: 'bar' };\n"
+    );
+
+    write(
+        'types.mts',
+        `
+        import { createConfig } from '@vsokolov/oxc-config';
+        import format from '@vsokolov/oxc-config/oxfmt';
+        import { defineConfig } from 'oxfmt';
+        export const lint = createConfig({ presets: ['security'] });
+        export const formatter = defineConfig({ ...format, semi: true });
+    `
+    );
+    run('node', [
+        join(consumer, 'node_modules/typescript/bin/tsc'),
+        '--noEmit',
+        '--strict',
+        '--module',
+        'NodeNext',
+        'types.mts'
+    ]);
+
+    console.log(
+        'Packed consumer: plugin resolution, rule diagnostics, nested ignores, formatter and types passed.'
+    );
+} finally {
+    rmSync(consumer, { recursive: true, force: true });
+}

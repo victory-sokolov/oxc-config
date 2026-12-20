@@ -1,0 +1,48 @@
+import baseConfig from './oxlint.config.mjs';
+import drizzle from './oxlint.drizzle.config.mjs';
+import nextjs from './oxlint.nextjs.config.mjs';
+import reactNative from './oxlint.react-native.config.mjs';
+import security from './oxlint.security.config.mjs';
+
+const presets = {
+    drizzle,
+    nextjs,
+    'react-native': reactNative,
+    security
+};
+
+const { options: baseOptions, ...workspaceBase } = baseConfig;
+
+export function createConfig({ presets: names = [], scope = 'root', ...local } = {}) {
+    if (scope !== 'root' && scope !== 'workspace') {
+        throw new Error(`Unknown Oxlint config scope: ${scope}`);
+    }
+
+    if (scope === 'workspace' && local.options !== undefined) {
+        throw new Error('Oxlint workspace options must be configured at the root');
+    }
+
+    const selected = [...new Set(names)].map((name) => {
+        if (!Object.hasOwn(presets, name)) {
+            throw new Error(`Unknown Oxlint preset: ${name}`);
+        }
+
+        return presets[name];
+    });
+
+    return {
+        ...local,
+        extends: [scope === 'workspace' ? workspaceBase : baseConfig, ...selected],
+        plugins: [
+            ...new Set([
+                ...baseConfig.plugins,
+                ...selected.flatMap((preset) => preset.plugins ?? []),
+                ...(local.plugins ?? [])
+            ])
+        ],
+        ignorePatterns: [
+            ...new Set([...baseConfig.ignorePatterns, ...(local.ignorePatterns ?? [])])
+        ],
+        ...(scope === 'root' && { options: { ...baseOptions, ...local.options } })
+    };
+}

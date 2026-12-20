@@ -1,4 +1,4 @@
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath } from 'node:url';
 
 export default {
     ignorePatterns: [
@@ -34,7 +34,12 @@ export default {
         'import/prefer-default-export': 'off',
         'import/no-named-export': 'off',
         'import/group-exports': 'off',
-        'import/exports-last': 'off'
+        'import/exports-last': 'off',
+        'sonarjs/cognitive-complexity': ['warn', 15],
+        'sonarjs/no-duplicate-string': 'warn',
+        'sonarjs/no-identical-functions': 'warn',
+        'sonarjs/no-identical-conditions': 'error',
+        'sonarjs/no-nested-conditional': 'warn'
     },
     plugins: [
         'jest',
@@ -71,4 +76,4 @@ export default {
         style: 'warn',
         nursery: 'warn'
     }
-}
+};
