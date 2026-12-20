@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/victory-sokolov/oxc-config/compare/v1.5.0...v1.5.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* enable trailing commas in Oxfmt preset ([bc29d77](https://github.com/victory-sokolov/oxc-config/commit/bc29d77f09f7defb856558015ff4a1c1113f76cdf03ddaffad3798106e6a47a8))
+
 # [1.5.0](https://github.com/victory-sokolov/oxc-config/compare/v1.4.0...v1.5.0) (2026-12-20)
 
 
