@@ -94,7 +94,6 @@ try {
         'drizzle-security(no-unsafe-query)',
         'drizzle-security(no-mass-assignment)',
         'drizzle-security(no-raw-identifier-interpolation)',
-        'security(detect-eval-with-expression)',
         'security(detect-unsafe-regex)',
         'security(detect-non-literal-regexp)',
         'security(detect-non-literal-fs-filename)',
@@ -116,15 +115,21 @@ try {
 
     mkdirSync(join(consumer, 'apps/server/generated'), { recursive: true });
     mkdirSync(join(consumer, 'apps/server/.claude'), { recursive: true });
-    write('apps/server/generated/ignored.js', 'eval(input);');
-    write('apps/server/.claude/ignored.js', 'eval(input);');
-    write('apps/server/checked.js', 'eval(input);');
+    const unformatted = 'export const pattern=new RegExp(String(123))\n';
+    write('apps/server/generated/ignored.js', unformatted);
+    write('apps/server/.claude/ignored.js', unformatted);
+    const sharedDirectories = ['migrations', 'out', '.next'];
+    for (const directory of sharedDirectories) {
+        mkdirSync(join(consumer, 'apps/server', directory), { recursive: true });
+        write(`apps/server/${directory}/ignored.js`, unformatted);
+    }
+    write('apps/server/checked.js', unformatted);
     const nested = lint('apps/server');
     assert.ok(
         nested.some(
             ({ filename, code }) =>
                 filename.endsWith('checked.js') &&
-                code === 'security(detect-eval-with-expression)'
+                code === 'security(detect-non-literal-regexp)'
         )
     );
     assert.ok(!nested.some(({ filename }) => filename.endsWith('ignored.js')));
@@ -136,13 +141,13 @@ try {
         export default createConfig({
             presets: ['security'],
             options: { typeAware: false, typeCheck: false },
-            rules: { 'security/detect-eval-with-expression': 'off' }
+            rules: { 'security/detect-non-literal-regexp': 'off' }
         });
     `
     );
     assert.ok(
         !lint('apps/server/checked.js').some(
-            ({ code }) => code === 'security(detect-eval-with-expression)'
+            ({ code }) => code === 'security(detect-non-literal-regexp)'
         )
     );
 
@@ -169,10 +174,24 @@ try {
         nestedConfig.some(
             ({ filename, code }) =>
                 filename.endsWith('checked.js') &&
-                code === 'security(detect-eval-with-expression)'
+                code === 'security(detect-non-literal-regexp)'
         )
     );
     assert.ok(!nestedConfig.some(({ filename }) => filename.endsWith('ignored.js')));
+
+    write('apps/server/format.js', unformatted);
+    run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'apps/server']);
+    assert.equal(
+        readFileSync(join(consumer, 'apps/server/format.js'), 'utf8'),
+        'export const pattern = new RegExp(String(123));\n'
+    );
+    for (const directory of sharedDirectories) {
+        assert.equal(
+            readFileSync(join(consumer, 'apps/server', directory, 'ignored.js'), 'utf8'),
+            unformatted,
+            `Oxfmt should ignore ${directory}`
+        );
+    }
 
     write('format.ts', 'const result={\nfoo:"bar",\nbaz:"qux"\n}\n');
     run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'format.ts']);

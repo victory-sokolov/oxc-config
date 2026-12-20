@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
+import { sharedIgnorePatterns } from './ignore-patterns.mjs';
+
 export default {
     ignorePatterns: [
         '**/tests/**',
@@ -7,8 +9,7 @@ export default {
         '**/build/**',
         '**/coverage/**',
         '**/__tests__/**',
-        '**/.claude/**',
-        '**/.agents/**',
+        ...sharedIgnorePatterns,
         '**/node_modules/**'
     ],
     rules: {

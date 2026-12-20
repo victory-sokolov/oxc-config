@@ -45,7 +45,23 @@ test('base ignores common directories at every depth', () => {
         '**/__tests__/**',
         '**/.claude/**',
         '**/.agents/**',
+        '**/migrations/**',
+        '**/out/**',
+        '**/.next/**',
         '**/node_modules/**'
+    ]);
+});
+
+test('Oxfmt ignores shared directories at every depth', () => {
+    assert.deepEqual(format.ignorePatterns, [
+        '**/.claude/**',
+        '**/.agents/**',
+        '**/migrations/**',
+        '**/out/**',
+        '**/.next/**',
+        '**/next-env.d.ts',
+        '**/meta/**',
+        '**/*lock'
     ]);
 });
 

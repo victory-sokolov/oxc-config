@@ -59,7 +59,9 @@ The base preset enforces unused-variable checks (with `_`-prefixed names allowed
 
 ### Shared ignore patterns
 
-The base preset excludes `tests`, `__tests__`, `dist`, `build`, `coverage`, `.claude`, `.agents`, and `node_modules` directories anywhere in the project using recursive globs. Oxlint does not inherit `ignorePatterns` through `extends`, so reference the shared array directly in each root or nested configuration. This avoids repeating the glob list and works for both root and workspace invocations.
+Both Oxlint and Oxfmt exclude `.claude`, `.agents`, `migrations`, `out`, and `.next` directories anywhere in the project using recursive globs. All files inside these directories are ignored, including hand-written migration files. CLI templates and tool configuration files are not excluded by these shared patterns.
+
+The Oxlint base preset additionally excludes `tests`, `__tests__`, `dist`, `build`, `coverage`, and `node_modules` directories. Oxlint does not inherit `ignorePatterns` through `extends`, so reference the shared array directly in each root or nested configuration. This avoids repeating the glob list and works for both root and workspace invocations.
 
 For additional project-specific exclusions, use `ignorePatterns: [...sharedConfig.ignorePatterns, '**/generated/**']`. In nested workspace configs that import the root config, use `ignorePatterns: rootConfig.ignorePatterns` (or spread it to append local exclusions).
 
