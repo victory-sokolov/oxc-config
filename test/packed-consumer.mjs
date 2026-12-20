@@ -174,11 +174,11 @@ try {
     );
     assert.ok(!nestedConfig.some(({ filename }) => filename.endsWith('ignored.js')));
 
-    write('format.ts', 'const result={foo:"bar"}\n');
+    write('format.ts', 'const result={\nfoo:"bar",\nbaz:"qux"\n}\n');
     run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'format.ts']);
     assert.equal(
         readFileSync(join(consumer, 'format.ts'), 'utf8'),
-        "const result = { foo: 'bar' };\n"
+        "const result = {\n    foo: 'bar',\n    baz: 'qux',\n};\n"
     );
 
     write(

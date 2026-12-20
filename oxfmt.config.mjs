@@ -3,7 +3,7 @@ export default {
     semi: true,
     tabWidth: 4,
     singleQuote: true,
-    trailingComma: 'none',
+    trailingComma: 'all',
     bracketSpacing: true,
     ignorePatterns: [
         '**/.claude/**',

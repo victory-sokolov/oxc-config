@@ -136,7 +136,7 @@ import sharedConfig from '@vsokolov/oxc-config/oxfmt'
 export default sharedConfig
 ```
 
-The exported formatter config includes TypeScript declarations. The `$schema` entry from the JSON config is omitted because it is an editor hint, not a formatter option.
+The shared formatter uses semicolons and trailing commas in multiline objects, arrays, function parameters and arguments. The exported formatter config includes TypeScript declarations. The `$schema` entry from the JSON config is omitted because it is an editor hint, not a formatter option.
 
 To override shared options, spread the preset and set the project-specific value:
 
