@@ -14,7 +14,34 @@ Third-party lint plugins and their support utilities are installed by this packa
 
 ## Oxlint
 
-Create `oxlint.config.mts` in the project root (or `oxlint.config.ts` in an ESM project):
+Create `oxlint.config.mts` in the project root (or `oxlint.config.ts` in an ESM project). The helper automatically includes the base preset, applies the shared ignores at the root, and combines built-in plugins from the selected presets:
+
+```ts
+import { createConfig } from '@vsokolov/oxc-config';
+
+export default createConfig({
+    presets: ['drizzle', 'security'],
+    ignorePatterns: ['**/generated/**'],
+    rules: {
+        'sonarjs/no-duplicate-string': 'off'
+    }
+});
+```
+
+All presets are optional. The available names are `drizzle`, `nextjs`, `react-native`, and `security`. The helper deduplicates selected presets, built-in plugins and ignore patterns, applies base type-aware options at the root, and accepts local Oxlint options, settings, rules, globals and overrides. Local `plugins` and `ignorePatterns` are additive; local `rules` override the inherited rules. For custom `extends` chains or replacing the built-in plugin list, use Oxlint's `defineConfig` and the existing preset exports directly.
+
+For nested workspace configurations in monorepos, set `scope: 'workspace'` to leave root-only linting options in the root config:
+
+```ts
+import { createConfig } from '@vsokolov/oxc-config';
+
+export default createConfig({
+    scope: 'workspace',
+    presets: ['drizzle', 'security']
+});
+```
+
+The existing configuration style remains supported:
 
 ```ts
 import sharedConfig from '@vsokolov/oxc-config/oxlint'
@@ -28,7 +55,7 @@ export default defineConfig({
 
 Add project-specific rules, ignores, globals, or settings in this local config.
 
-The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Functions are limited to 100 lines and files to 400 lines, excluding blank lines and comments. Complexity and type-aware checks remain enabled.
+The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Functions are limited to 100 lines and files to 400 lines, excluding blank lines and comments. Complexity and type-aware checks remain enabled. SonarJS explicitly warns about cognitive complexity above 15, duplicated strings and functions, and nested conditionals. Identical conditions are errors. These rules can be overridden locally when necessary.
 
 ### Shared ignore patterns
 
@@ -47,6 +74,7 @@ Use only the presets appropriate for each workspace; they are intended to extend
 | `@vsokolov/oxc-config/oxlint/react-native` | React Native inline styles, color literals, redundant style arrays, and unused styles |
 | `@vsokolov/oxc-config/oxlint/drizzle` | Require scoped mutations and detect unsafe SQL and mass assignment |
 | `@vsokolov/oxc-config/oxlint/nextjs` | Enable the built-in Next.js plugin and modern JSX transform |
+| `@vsokolov/oxc-config/oxlint/security` | Detect unsafe expressions, regular expressions and potentially unsafe Node.js calls |
 
 For an Expo / React Native workspace:
 
@@ -75,6 +103,8 @@ export default defineConfig({
 ```
 
 The official Drizzle rules target the conventional database variable `db`. Override `drizzleObjectName` on both official rules if your database handle has a different name. The security plugin also checks for unscoped mutations, unsafe raw SQL, unsafe identifier interpolation, and mass assignment. All six rules are enabled as errors; the mutation checks can report the same unsafe call from both plugins. These checks complement, rather than replace, parameterized queries, authorization, and input validation.
+
+For a security-focused workspace, use the helper with `presets: ['security']` or extend `@vsokolov/oxc-config/oxlint/security` directly. The preset uses `eslint-plugin-security` and keeps unsafe regular expressions and dynamic evaluation as errors. Non-literal regex construction, filesystem paths, and child-process use are warnings because these patterns can be legitimate. Warnings require review; the preset is not a comprehensive vulnerability scanner.
 
 For a Next.js workspace:
 
@@ -106,7 +136,7 @@ import sharedConfig from '@vsokolov/oxc-config/oxfmt'
 export default sharedConfig
 ```
 
-The `$schema` entry from the JSON config is omitted because it is an editor hint, not a formatter option.
+The exported formatter config includes TypeScript declarations. The `$schema` entry from the JSON config is omitted because it is an editor hint, not a formatter option.
 
 To override shared options, spread the preset and set the project-specific value:
 
@@ -122,8 +152,12 @@ export default {
 ## Tests
 
 ```sh
-bun test
+bun run test
+bun run typecheck
+bun run test:package
 ```
+
+The Validate workflow runs unit tests and TypeScript declaration checks on pull requests, then packs the package and installs it into an isolated consumer with Bun. The consumer verifies real Oxlint diagnostics, recursive ignores, Oxfmt output and published TypeScript exports without installing plugins directly.
 
 ## Publishing
 
