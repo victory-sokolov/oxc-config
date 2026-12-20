@@ -27,6 +27,7 @@
         "oxlint.nextjs.config.mjs",
         "oxlint.nextjs.config.d.mts",
         "oxfmt.config.mjs",
+        "ignore-patterns.mjs",
         "README.md",
         "CHANGELOG.md",
         "LICENSE",

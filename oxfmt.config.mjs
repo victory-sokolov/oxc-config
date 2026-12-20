@@ -1,3 +1,5 @@
+import { sharedIgnorePatterns } from './ignore-patterns.mjs';
+
 export default {
     printWidth: 90,
     semi: true,
@@ -7,8 +9,7 @@ export default {
     arrowParens: 'avoid',
     bracketSpacing: true,
     ignorePatterns: [
-        '**/.claude/**',
-        '**/.agents/**',
+        ...sharedIgnorePatterns,
         '**/next-env.d.ts',
         '**/meta/**',
         '**/*lock'

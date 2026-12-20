@@ -118,6 +118,12 @@ try {
     mkdirSync(join(consumer, 'apps/server/.claude'), { recursive: true });
     write('apps/server/generated/ignored.js', 'eval(input);');
     write('apps/server/.claude/ignored.js', 'eval(input);');
+    const sharedDirectories = ['migrations', 'out', '.next'];
+    const unformatted = 'eval( input )\n';
+    for (const directory of sharedDirectories) {
+        mkdirSync(join(consumer, 'apps/server', directory), { recursive: true });
+        write(`apps/server/${directory}/ignored.js`, unformatted);
+    }
     write('apps/server/checked.js', 'eval(input);');
     const nested = lint('apps/server');
     assert.ok(
@@ -173,6 +179,20 @@ try {
         )
     );
     assert.ok(!nestedConfig.some(({ filename }) => filename.endsWith('ignored.js')));
+
+    write('apps/server/format.js', unformatted);
+    run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'apps/server']);
+    assert.equal(
+        readFileSync(join(consumer, 'apps/server/format.js'), 'utf8'),
+        'eval(input);\n'
+    );
+    for (const directory of sharedDirectories) {
+        assert.equal(
+            readFileSync(join(consumer, 'apps/server', directory, 'ignored.js'), 'utf8'),
+            unformatted,
+            `Oxfmt should ignore ${directory}`
+        );
+    }
 
     write('format.ts', 'const result={\nfoo:"bar",\nbaz:"qux"\n}\n');
     run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'format.ts']);
