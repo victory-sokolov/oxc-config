@@ -1,0 +1,47 @@
+# Changelog
+
+## [1.3.0](https://github.com/victory-sokolov/oxc-config/compare/v1.2.0...v1.3.0) (2026-12-20)
+
+### Features
+
+- add Drizzle security plugin to shared preset ([21fc1ae](https://github.com/victory-sokolov/oxc-config/commit/21fc1aea73f89c1e4a1aca0dcba7bee939284f3edb2371b7658d9b89fa43f888))
+
+## [1.2.0](https://github.com/victory-sokolov/oxc-config/compare/v1.1.2...v1.2.0) (2026-12-19)
+
+### Bug Fixes
+
+- include build and coverage in shared ignores ([363dda4](https://github.com/victory-sokolov/oxc-config/commit/363dda49fb0b4ba44b4d48615c5af90776d089ea3d1ae35806d7ec7a57e9a9bf))
+
+### Features
+
+- share recursive Oxlint ignore patterns ([218e97a](https://github.com/victory-sokolov/oxc-config/commit/218e97a447e574dc8a6fcff62ed4d325f364457e88b9529e081eec6f0eab9d9b))
+
+## [1.1.2](https://github.com/victory-sokolov/oxc-config/compare/v1.1.1...v1.1.2) (2026-12-19)
+
+### Bug Fixes
+
+- set default max-lines-per-function to 100 ([f3b869f](https://github.com/victory-sokolov/oxc-config/commit/f3b869f8d56f9279fce8e19a07d137b4f277a8a0c60e6d4348bb5eaedbec608e))
+
+## [1.1.1](https://github.com/victory-sokolov/oxc-config/compare/v1.1.0...v1.1.1) (2026-12-19)
+
+### Bug Fixes
+
+- provide TypeScript declarations for Oxlint presets ([9de677e](https://github.com/victory-sokolov/oxc-config/commit/9de677e77f576a7b8caf53d195c9c065a53ad7283eb993de70d1264384927fc5))
+
+## [1.1.0](https://github.com/victory-sokolov/oxc-config/compare/v1.0.1...v1.1.0) (2026-12-19)
+
+### Features
+
+- extract reusable Oxlint framework presets ([41cee14](https://github.com/victory-sokolov/oxc-config/commit/41cee14da70ca1353b0b5dea2c3d3f31820d80b77cb310c11cd1596ec6b1bab9))
+
+## [1.0.1](https://github.com/victory-sokolov/oxc-config/compare/v1.0.0...v1.0.1) (2026-12-19)
+
+### Bug Fixes
+
+- publish npm releases once and correct package name in README ([ec207a7](https://github.com/victory-sokolov/oxc-config/commit/ec207a714a379ae54b03dd8caed41b116bfd61cf4838a48584c77bf0222cb44d))
+
+## 1.0.0 (2026-12-19)
+
+### Features
+
+- use existing npm release action ([0d062ea](https://github.com/victory-sokolov/oxc-config/commit/0d062ea9a31762e958ca3fa0eaa68d55f552db08c795b89470cafff5387b69d4))

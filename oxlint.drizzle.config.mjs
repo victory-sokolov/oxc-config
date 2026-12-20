@@ -1,7 +1,15 @@
+import { fileURLToPath } from 'node:url'
+
 export default {
     jsPlugins: [
-        { name: 'drizzle', specifier: 'eslint-plugin-drizzle' },
-        { name: 'drizzle-security', specifier: 'oxlint-plugin-drizzle-security' }
+        {
+            name: 'drizzle',
+            specifier: fileURLToPath(import.meta.resolve('eslint-plugin-drizzle'))
+        },
+        {
+            name: 'drizzle-security',
+            specifier: fileURLToPath(import.meta.resolve('oxlint-plugin-drizzle-security'))
+        }
     ],
     rules: {
         'drizzle/enforce-delete-with-where': ['error', { drizzleObjectName: ['db'] }],

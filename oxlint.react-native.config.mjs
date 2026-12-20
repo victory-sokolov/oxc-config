@@ -1,5 +1,12 @@
+import { fileURLToPath } from 'node:url'
+
 export default {
-    jsPlugins: [{ name: 'react-native', specifier: 'oxlint-plugin-react-native' }],
+    jsPlugins: [
+        {
+            name: 'react-native',
+            specifier: fileURLToPath(import.meta.resolve('oxlint-plugin-react-native'))
+        }
+    ],
     rules: {
         'react/react-in-jsx-scope': 'off',
         'react-native/no-color-literals': 'warn',
