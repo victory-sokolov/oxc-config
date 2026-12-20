@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/victory-sokolov/oxc-config/compare/v1.5.2...v1.5.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* share generated folder ignores across Oxc tools ([222691f](https://github.com/victory-sokolov/oxc-config/commit/222691f9023ea4ff57ca75d33b3f3d2b1bb8a6b0a9e833ac8b4b93b8f39c09ba))
+
 ## [1.5.2](https://github.com/victory-sokolov/oxc-config/compare/v1.5.1...v1.5.2) (2026-12-20)
 
 

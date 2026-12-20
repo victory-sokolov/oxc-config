@@ -1,6 +1,6 @@
 {
     "name": "@vsokolov/oxc-config",
-    "version": "1.5.2",
+    "version": "1.5.3",
     "description": "Shared Oxlint and Oxfmt configuration",
     "keywords": [
         "config",
