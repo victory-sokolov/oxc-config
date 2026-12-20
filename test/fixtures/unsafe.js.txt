@@ -8,7 +8,6 @@ db.update(users).set({ active: false });
 db.insert(users).values(req.body);
 sql.raw('SELECT * FROM users WHERE id = ' + req.query.id);
 const query = sql`SELECT * FROM ${req.query.table}`;
-export function evaluate(input) { return eval(input); }
 export function regex(input) { return new RegExp(input); }
 export const unsafe = /(a+)+$/;
 export function read(filename) { return fs.readFileSync(filename); }
