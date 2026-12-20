@@ -181,6 +181,13 @@ try {
         "const result = {\n    foo: 'bar',\n    baz: 'qux',\n};\n"
     );
 
+    write('arrows.ts', 'const filtered = [1, 2].filter((item) => item > 1);\nconst increment = (item: number) => item + 1;\n');
+    run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'arrows.ts']);
+    assert.equal(
+        readFileSync(join(consumer, 'arrows.ts'), 'utf8'),
+        'const filtered = [1, 2].filter(item => item > 1);\nconst increment = (item: number) => item + 1;\n'
+    );
+
     write(
         'types.mts',
         `
