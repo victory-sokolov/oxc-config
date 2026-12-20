@@ -20,7 +20,7 @@ jobs:
         steps:
             - uses: victory-sokolov/github-actions/.github/actions/npm-release@main
               with:
-                  package-manager: npm
+                  package-manager: bun
                   registry: npm
                   node-version: '24'
                   npm-access: public

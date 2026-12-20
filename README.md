@@ -7,7 +7,7 @@ Shared Oxlint and Oxfmt configuration presets.
 Install the tools and the config package in each project:
 
 ```sh
-npm install --save-dev oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @vsokolov/oxc-config
+bun add -d oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @vsokolov/oxc-config
 ```
 
 ## Oxlint
@@ -66,8 +66,6 @@ export default defineConfig({
 For a server workspace using Drizzle (Node.js 22.13 or newer for the security plugin):
 
 ```sh
-npm install --save-dev eslint-plugin-drizzle @typescript-eslint/utils oxlint-plugin-drizzle-security
-# Or with Bun:
 bun add -d eslint-plugin-drizzle @typescript-eslint/utils oxlint-plugin-drizzle-security
 ```
 
@@ -130,9 +128,9 @@ export default {
 ## Tests
 
 ```sh
-npm test
+bun test
 ```
 
 ## Publishing
 
-The `publish.yml` workflow uses the existing [NPM Release action](https://github.com/victory-sokolov/github-actions/tree/main/.github/actions/npm-release) when changes reach `main`. Semantic-release uses the `main` branch in `.releaserc.json`; use Conventional Commits and configure an `NPM_TOKEN` repository secret. It publishes the scoped package with public access.
+The `publish.yml` workflow uses Bun to install dependencies and the existing [NPM Release action](https://github.com/victory-sokolov/github-actions/tree/main/.github/actions/npm-release) when changes reach `main`. Semantic-release uses the `main` branch in `.releaserc.json`; use Conventional Commits and configure an `NPM_TOKEN` repository secret. It publishes the scoped package to npm with public access.

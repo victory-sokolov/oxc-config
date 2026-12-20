@@ -30,6 +30,7 @@
         "README.md",
         "LICENSE"
     ],
+    "packageManager": "bun@1.4.5",
     "type": "module",
     "exports": {
         "./oxlint": {
@@ -93,6 +94,6 @@
         }
     },
     "scripts": {
-        "test": "node --test"
+        "test": "bun test"
     }
 }
