@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import base from '@vsokolov/oxc-config/oxlint'
 import drizzle from '@vsokolov/oxc-config/oxlint/drizzle'
 import nextjs from '@vsokolov/oxc-config/oxlint/nextjs'
@@ -12,7 +13,12 @@ test('base includes reusable TypeScript rules without framework JS plugins', () 
     ])
     assert.equal(base.rules['typescript/consistent-type-imports'], 'warn')
     assert.deepEqual(base.rules['id-length'][1].exceptions, ['T', 'K', 'j', '$', 'i', '_'])
-    assert.deepEqual(base.jsPlugins, ['eslint-plugin-sonarjs'])
+    assert.deepEqual(base.jsPlugins, [
+        {
+            name: 'sonarjs',
+            specifier: fileURLToPath(import.meta.resolve('eslint-plugin-sonarjs'))
+        }
+    ])
     assert.equal(base.categories.correctness, 'error')
     assert.deepEqual(base.rules['max-lines-per-function'], [
         'error',
@@ -35,7 +41,10 @@ test('base ignores common directories at every depth', () => {
 
 test('React Native rules are opt-in', () => {
     assert.deepEqual(reactNative.jsPlugins, [
-        { name: 'react-native', specifier: 'oxlint-plugin-react-native' }
+        {
+            name: 'react-native',
+            specifier: fileURLToPath(import.meta.resolve('oxlint-plugin-react-native'))
+        }
     ])
     assert.equal(reactNative.rules['react-native/no-color-literals'], 'warn')
     assert.equal(reactNative.rules['react-native/no-inline-styles'], 'warn')
@@ -46,8 +55,14 @@ test('React Native rules are opt-in', () => {
 
 test('Drizzle checks require WHERE for db updates and deletes and enable security rules', () => {
     assert.deepEqual(drizzle.jsPlugins, [
-        { name: 'drizzle', specifier: 'eslint-plugin-drizzle' },
-        { name: 'drizzle-security', specifier: 'oxlint-plugin-drizzle-security' }
+        {
+            name: 'drizzle',
+            specifier: fileURLToPath(import.meta.resolve('eslint-plugin-drizzle'))
+        },
+        {
+            name: 'drizzle-security',
+            specifier: fileURLToPath(import.meta.resolve('oxlint-plugin-drizzle-security'))
+        }
     ])
     for (const rule of ['enforce-delete-with-where', 'enforce-update-with-where']) {
         assert.deepEqual(drizzle.rules[`drizzle/${rule}`], [

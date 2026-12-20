@@ -4,11 +4,13 @@ Shared Oxlint and Oxfmt configuration presets.
 
 ## Install
 
-Install the tools and the config package in each project:
+Install the tools and the config package in each project (Node.js 22.13+):
 
 ```sh
-bun add -d oxlint oxfmt oxlint-tsgolint eslint-plugin-sonarjs @vsokolov/oxc-config
+bun add -d oxlint oxfmt oxlint-tsgolint @vsokolov/oxc-config
 ```
+
+Third-party lint plugins and their support utilities are installed by this package and resolved from its own location. No separate plugin installation is required. If migrating from an older version, remove direct plugin dependencies from the consuming project if they are not used elsewhere.
 
 ## Oxlint
 
@@ -40,17 +42,13 @@ Co-located `*.test.ts` and `*.test.tsx` files outside ignored directories remain
 
 Use only the presets appropriate for each workspace; they are intended to extend the base preset, not replace it.
 
-| Preset | Purpose | Additional dev dependencies |
-| --- | --- | --- |
-| `@vsokolov/oxc-config/oxlint/react-native` | React Native inline styles, color literals, redundant style arrays, and unused styles | `oxlint-plugin-react-native` |
-| `@vsokolov/oxc-config/oxlint/drizzle` | Require scoped mutations and detect unsafe SQL and mass assignment | `eslint-plugin-drizzle`, `@typescript-eslint/utils`, `oxlint-plugin-drizzle-security` |
-| `@vsokolov/oxc-config/oxlint/nextjs` | Enable the built-in Next.js plugin and modern JSX transform | None |
+| Preset | Purpose |
+| --- | --- |
+| `@vsokolov/oxc-config/oxlint/react-native` | React Native inline styles, color literals, redundant style arrays, and unused styles |
+| `@vsokolov/oxc-config/oxlint/drizzle` | Require scoped mutations and detect unsafe SQL and mass assignment |
+| `@vsokolov/oxc-config/oxlint/nextjs` | Enable the built-in Next.js plugin and modern JSX transform |
 
-For an Expo / React Native workspace, install `oxlint-plugin-react-native`:
-
-```sh
-bun add -d oxlint-plugin-react-native
-```
+For an Expo / React Native workspace:
 
 ```ts
 import baseConfig from '@vsokolov/oxc-config/oxlint'
@@ -63,11 +61,7 @@ export default defineConfig({
 })
 ```
 
-For a server workspace using Drizzle (Node.js 22.13 or newer for the security plugin):
-
-```sh
-bun add -d eslint-plugin-drizzle @typescript-eslint/utils oxlint-plugin-drizzle-security
-```
+For a server workspace using Drizzle:
 
 ```ts
 import baseConfig from '@vsokolov/oxc-config/oxlint'
@@ -133,4 +127,4 @@ bun test
 
 ## Publishing
 
-The `publish.yml` workflow uses Bun to install dependencies and the existing [NPM Release action](https://github.com/victory-sokolov/github-actions/tree/main/.github/actions/npm-release) when changes reach `main`. Semantic-release uses the `main` branch in `.releaserc.json`; use Conventional Commits and configure an `NPM_TOKEN` repository secret. It publishes the scoped package to npm with public access.
+The `publish.yml` workflow uses Bun to install dependencies and the existing [NPM Release action](https://github.com/victory-sokolov/github-actions/tree/main/.github/actions/npm-release) when changes reach `main`. Semantic Release uses the `main` branch in `release.config.cjs`; use Conventional Commits and configure an `NPM_TOKEN` repository secret. The shared action runs the build (preset tests; no compilation is needed). Semantic Release generates release notes, updates `CHANGELOG.md` and `package.json`, commits release assets back to `main`, tags the release, and publishes the scoped package to npm with public access. The workflow token must be allowed to push release commits to `main`. See [CHANGELOG.md](CHANGELOG.md) for previous releases.

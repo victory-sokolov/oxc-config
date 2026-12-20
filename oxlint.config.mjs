@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 export default {
     ignorePatterns: [
         '**/tests/**',
@@ -44,7 +46,12 @@ export default {
         'node',
         'vitest'
     ],
-    jsPlugins: ['eslint-plugin-sonarjs'],
+    jsPlugins: [
+        {
+            name: 'sonarjs',
+            specifier: fileURLToPath(import.meta.resolve('eslint-plugin-sonarjs'))
+        }
+    ],
     options: {
         typeAware: true,
         typeCheck: true
