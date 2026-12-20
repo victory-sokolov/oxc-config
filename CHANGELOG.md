@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.5.0](https://github.com/victory-sokolov/oxc-config/compare/v1.4.0...v1.5.0) (2026-12-20)
+
+
+### Features
+
+* add configuration helper, security preset and validation ([e3971b3](https://github.com/victory-sokolov/oxc-config/commit/e3971b3696791529703a46ac1da12d36e0e5fc2e66f8ce696bc90396542e1d6b))
+
 # [1.4.0](https://github.com/victory-sokolov/oxc-config/compare/v1.3.0...v1.4.0) (2026-12-20)
 
 
