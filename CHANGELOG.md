@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/victory-sokolov/oxc-config/compare/v1.5.1...v1.5.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* omit optional arrow function parentheses in Oxfmt ([b0e0f97](https://github.com/victory-sokolov/oxc-config/commit/b0e0f9754a243b3a4e4d1432d72db40d19815d491d25b9c4ae09326b593e1553))
+
 ## [1.5.1](https://github.com/victory-sokolov/oxc-config/compare/v1.5.0...v1.5.1) (2026-12-20)
 
 
