@@ -1,6 +1,6 @@
 export default {
     printWidth: 90,
-    semi: false,
+    semi: true,
     tabWidth: 4,
     singleQuote: true,
     trailingComma: 'none',
