@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.4.0](https://github.com/victory-sokolov/oxc-config/compare/v1.3.0...v1.4.0) (2026-12-20)
+
+
+### Features
+
+* bundle lint plugins and persist release metadata ([2f92181](https://github.com/victory-sokolov/oxc-config/commit/2f92181a8e604cf84ec07d4222a8742ad9decc8f97c7a58c7fac3f2038a8491a))
+
 ## [1.3.0](https://github.com/victory-sokolov/oxc-config/compare/v1.2.0...v1.3.0) (2026-12-20)
 
 ### Features
