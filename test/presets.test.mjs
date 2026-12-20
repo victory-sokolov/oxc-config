@@ -126,6 +126,7 @@ test('security is opt-in and separates definite and review-needed findings', () 
 test('Oxfmt keeps semicolons and published default style', () => {
     assert.equal(format.semi, true);
     assert.equal(format.trailingComma, 'all');
+    assert.equal(format.arrowParens, 'avoid');
     assert.equal(format.singleQuote, true);
     assert.equal(format.tabWidth, 4);
 });
