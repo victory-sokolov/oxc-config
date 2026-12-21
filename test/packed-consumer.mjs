@@ -193,6 +193,34 @@ try {
         );
     }
 
+    write(
+        'status.ts',
+        "export const status = (done: boolean, blocked: boolean) => done ? 'done' : blocked ? 'blocked' : 'pending';\n"
+    );
+    write(
+        'explicit.test.ts',
+        "import { expect, test } from 'vitest';\n\ntest('adds numbers', () => { expect(2 + 2).toBe(4); });\n"
+    );
+    write(
+        'globals.test.ts',
+        "test('adds numbers', () => { expect(2 + 2).toBe(4); });\n"
+    );
+    const autofixFiles = ['status.ts', 'explicit.test.ts', 'globals.test.ts'];
+    const oxlint = join(consumer, 'node_modules/oxlint/bin/oxlint');
+    const oxfmt = join(consumer, 'node_modules/oxfmt/bin/oxfmt');
+    run('node', [oxfmt, '--write', ...autofixFiles]);
+    const formatted = autofixFiles.map(file => readFileSync(join(consumer, file), 'utf8'));
+
+    run('node', [oxlint, '--fix', ...autofixFiles]);
+    for (const [index, file] of autofixFiles.entries()) {
+        assert.equal(
+            readFileSync(join(consumer, file), 'utf8'),
+            formatted[index],
+            `Oxlint autofix changed formatted ${file}`
+        );
+    }
+    run('node', [oxfmt, '--check', ...autofixFiles]);
+
     write('format.ts', 'const result={\nfoo:"bar",\nbaz:"qux"\n}\n');
     run('node', [join(consumer, 'node_modules/oxfmt/bin/oxfmt'), '--write', 'format.ts']);
     assert.equal(

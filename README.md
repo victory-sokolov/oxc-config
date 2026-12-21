@@ -53,7 +53,7 @@ export default defineConfig({
 })
 ```
 
-Add project-specific rules, ignores, globals, or settings in this local config.
+Add project-specific rules, ignores, globals, or settings in this local config. The base preset leaves Jest and Vitest global imports as written. Projects can enable a rule for their chosen test runner and import convention.
 
 The base preset enforces unused-variable checks (with `_`-prefixed names allowed), warns on inconsistent type imports, and allows conventional short identifiers such as `i`, `$`, and `_`. Functions are limited to 100 lines and files to 400 lines, excluding blank lines and comments. Complexity and type-aware checks remain enabled. SonarJS explicitly warns about cognitive complexity above 15, duplicated strings and functions, and nested conditionals. Identical conditions are errors. These rules can be overridden locally when necessary.
 
