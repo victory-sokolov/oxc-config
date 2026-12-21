@@ -14,6 +14,12 @@ export default {
     ],
     rules: {
         'vitest/expect-expect': 'error',
+        // Oxfmt removes the parentheses inserted by this fixer.
+        'unicorn/no-nested-ternary': 'off',
+        // Test runners and global import conventions are consumer choices.
+        'jest/prefer-importing-jest-globals': 'off',
+        'vitest/no-importing-vitest-globals': 'off',
+        'vitest/prefer-importing-vitest-globals': 'off',
         'eslint/no-unused-vars': [
             'error',
             { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
