@@ -18,24 +18,10 @@
         "url": "git+https://github.com/victory-sokolov/oxc-config.git"
     },
     "files": [
-        "oxlint.config.mjs",
-        "oxlint.config.d.mts",
-        "oxlint.react-native.config.mjs",
-        "oxlint.react-native.config.d.mts",
-        "oxlint.drizzle.config.mjs",
-        "oxlint.drizzle.config.d.mts",
-        "oxlint.nextjs.config.mjs",
-        "oxlint.nextjs.config.d.mts",
-        "oxfmt.config.mjs",
-        "ignore-patterns.mjs",
+        "src",
         "README.md",
         "CHANGELOG.md",
-        "LICENSE",
-        "index.mjs",
-        "index.d.mts",
-        "oxlint.security.config.mjs",
-        "oxlint.security.config.d.mts",
-        "oxfmt.config.d.mts"
+        "LICENSE"
     ],
     "engines": {
         "node": ">=22.13.0"
@@ -44,32 +30,32 @@
     "type": "module",
     "exports": {
         ".": {
-            "types": "./index.d.mts",
-            "default": "./index.mjs"
+            "types": "./src/index.d.mts",
+            "default": "./src/index.mjs"
         },
         "./oxlint": {
-            "types": "./oxlint.config.d.mts",
-            "default": "./oxlint.config.mjs"
+            "types": "./src/oxlint/index.d.mts",
+            "default": "./src/oxlint/index.mjs"
         },
         "./oxlint/react-native": {
-            "types": "./oxlint.react-native.config.d.mts",
-            "default": "./oxlint.react-native.config.mjs"
+            "types": "./src/oxlint/react-native.d.mts",
+            "default": "./src/oxlint/react-native.mjs"
         },
         "./oxlint/drizzle": {
-            "types": "./oxlint.drizzle.config.d.mts",
-            "default": "./oxlint.drizzle.config.mjs"
+            "types": "./src/oxlint/drizzle.d.mts",
+            "default": "./src/oxlint/drizzle.mjs"
         },
         "./oxlint/nextjs": {
-            "types": "./oxlint.nextjs.config.d.mts",
-            "default": "./oxlint.nextjs.config.mjs"
+            "types": "./src/oxlint/nextjs.d.mts",
+            "default": "./src/oxlint/nextjs.mjs"
         },
         "./oxfmt": {
-            "types": "./oxfmt.config.d.mts",
-            "default": "./oxfmt.config.mjs"
+            "types": "./src/oxfmt.d.mts",
+            "default": "./src/oxfmt.mjs"
         },
         "./oxlint/security": {
-            "types": "./oxlint.security.config.d.mts",
-            "default": "./oxlint.security.config.mjs"
+            "types": "./src/oxlint/security.d.mts",
+            "default": "./src/oxlint/security.mjs"
         }
     },
     "publishConfig": {

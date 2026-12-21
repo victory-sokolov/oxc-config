@@ -1,8 +1,8 @@
-import baseConfig from './oxlint.config.mjs';
-import drizzle from './oxlint.drizzle.config.mjs';
-import nextjs from './oxlint.nextjs.config.mjs';
-import reactNative from './oxlint.react-native.config.mjs';
-import security from './oxlint.security.config.mjs';
+import drizzle from './oxlint/drizzle.mjs';
+import baseConfig from './oxlint/index.mjs';
+import nextjs from './oxlint/nextjs.mjs';
+import reactNative from './oxlint/react-native.mjs';
+import security from './oxlint/security.mjs';
 
 const presets = {
     drizzle,

@@ -1,4 +1,4 @@
-import baseConfig from './oxlint.config.mjs'
+import baseConfig from './index.mjs'
 
 export default {
     plugins: [...baseConfig.plugins, 'nextjs'],
