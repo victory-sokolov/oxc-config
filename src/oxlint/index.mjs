@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
-import { sharedIgnorePatterns } from './ignore-patterns.mjs';
+import { sharedIgnorePatterns } from '../ignore-patterns.mjs';
 
 export default {
     ignorePatterns: [
