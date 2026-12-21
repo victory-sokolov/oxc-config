@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.4](https://github.com/victory-sokolov/oxc-config/compare/v1.5.3...v1.5.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* prevent conflicting formatter and test autofixes ([dedd626](https://github.com/victory-sokolov/oxc-config/commit/dedd62668206864d589dbcc2b47ac333392ce63aabcf6f0a1f311ad230f37e98))
+
 ## [1.5.3](https://github.com/victory-sokolov/oxc-config/compare/v1.5.2...v1.5.3) (2026-12-20)
 
 
