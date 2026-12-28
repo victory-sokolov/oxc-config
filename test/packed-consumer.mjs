@@ -205,6 +205,10 @@ try {
         'globals.test.ts',
         "test('adds numbers', () => { expect(2 + 2).toBe(4); });\n"
     );
+    assert.ok(
+        !lint('globals.test.ts').some(({ code }) => code === 'eslint(no-undef)'),
+        'Vitest globals should be defined'
+    );
     const autofixFiles = ['status.ts', 'explicit.test.ts', 'globals.test.ts'];
     const oxlint = join(consumer, 'node_modules/oxlint/bin/oxlint');
     const oxfmt = join(consumer, 'node_modules/oxfmt/bin/oxfmt');

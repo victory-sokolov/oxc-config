@@ -72,7 +72,8 @@ export default {
         browser: true,
         es2021: true,
         node: true,
-        builtin: true
+        builtin: true,
+        vitest: true
     },
     categories: {
         correctness: 'error',

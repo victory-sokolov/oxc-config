@@ -33,6 +33,10 @@ test('createConfig selects presets once and preserves local overrides', () => {
     assert.ok(!base.ignorePatterns.includes('**/generated/**'));
 });
 
+test('base oxlint config enables vitest globals', () => {
+    assert.equal(base.env.vitest, true);
+});
+
 test('createConfig rejects unknown preset names', () => {
     assert.throws(() => createConfig({ presets: ['unknown'] }), /Unknown Oxlint preset/);
     assert.throws(
