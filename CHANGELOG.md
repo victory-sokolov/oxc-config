@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.6.0](https://github.com/victory-sokolov/oxc-config/compare/v1.5.4...v1.6.0) (2026-12-28)
+
+
+### Features
+
+* add Bun globals and scope Vitest globals ([37981b5](https://github.com/victory-sokolov/oxc-config/commit/37981b55455fc584fc31655e943ad87d1d06335293074d8f9866b6536d146928))
+
 ## [1.5.4](https://github.com/victory-sokolov/oxc-config/compare/v1.5.3...v1.5.4) (2026-12-21)
 
 
