@@ -205,10 +205,18 @@ try {
         'globals.test.ts',
         "test('adds numbers', () => { expect(2 + 2).toBe(4); });\n"
     );
-    assert.ok(
-        !lint('globals.test.ts').some(({ code }) => code === 'eslint(no-undef)'),
-        'Vitest globals should be defined'
+    mkdirSync(join(consumer, 'test'));
+    const globalsFixture = 'export const mock = vi.fn(() => Bun.version);\n';
+    for (const file of ['globals.test.js', 'test/globals.spec.js']) {
+        write(file, globalsFixture);
+        assert.deepEqual(lint(file).filter(({ code }) => code === 'eslint(no-undef)'), []);
+    }
+    write('runtime.js', globalsFixture);
+    const undefinedGlobals = lint('runtime.js').filter(
+        ({ code }) => code === 'eslint(no-undef)'
     );
+    assert.equal(undefinedGlobals.length, 1);
+    assert.match(undefinedGlobals[0].message, /\bvi\b/);
     const autofixFiles = ['status.ts', 'explicit.test.ts', 'globals.test.ts'];
     const oxlint = join(consumer, 'node_modules/oxlint/bin/oxlint');
     const oxfmt = join(consumer, 'node_modules/oxfmt/bin/oxfmt');
