@@ -33,8 +33,12 @@ test('createConfig selects presets once and preserves local overrides', () => {
     assert.ok(!base.ignorePatterns.includes('**/generated/**'));
 });
 
-test('base oxlint config enables vitest globals', () => {
-    assert.equal(base.env.vitest, true);
+test('base oxlint config declares Bun and scopes Vitest globals to test files', () => {
+    assert.equal(base.env.vitest, undefined);
+    assert.deepEqual(base.overrides, [
+        { files: ['**/*'], globals: { Bun: 'readonly' } },
+        { files: ['**/*.test.*', '**/*.spec.*'], env: { vitest: true } }
+    ]);
 });
 
 test('createConfig rejects unknown preset names', () => {

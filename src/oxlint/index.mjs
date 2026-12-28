@@ -70,11 +70,20 @@ export default {
     },
     env: {
         browser: true,
-        es2021: true,
         node: true,
-        builtin: true,
-        vitest: true
+        builtin: true
     },
+    overrides: [
+        {
+            // Oxlint 1.98 does not inherit top-level globals through extends.
+            files: ['**/*'],
+            globals: { Bun: 'readonly' }
+        },
+        {
+            files: ['**/*.test.*', '**/*.spec.*'],
+            env: { vitest: true }
+        }
+    ],
     categories: {
         correctness: 'error',
         suspicious: 'warn',
