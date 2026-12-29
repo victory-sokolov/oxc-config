@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.7.0](https://github.com/victory-sokolov/oxc-config/compare/v1.6.0...v1.7.0) (2026-12-29)
+
+
+### Features
+
+* add prefer-shared-utils Oxlint rule ([78dc348](https://github.com/victory-sokolov/oxc-config/commit/78dc3480c32be0ca6d540559f1c12a0024c11f73b05088fcf994342590bcbe81))
+
 # [1.6.0](https://github.com/victory-sokolov/oxc-config/compare/v1.5.4...v1.6.0) (2026-12-28)
 
 
