@@ -3,12 +3,14 @@ import baseConfig from './oxlint/index.mjs';
 import nextjs from './oxlint/nextjs.mjs';
 import reactNative from './oxlint/react-native.mjs';
 import security from './oxlint/security.mjs';
+import victory from './oxlint/victory.mjs';
 
 const presets = {
     drizzle,
     nextjs,
     'react-native': reactNative,
-    security
+    security,
+    victory
 };
 
 const { options: baseOptions, ...workspaceBase } = baseConfig;

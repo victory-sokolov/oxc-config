@@ -70,7 +70,7 @@ try {
         `
         import { createConfig } from '@vsokolov/oxc-config';
         export default createConfig({
-            presets: ['drizzle', 'react-native', 'nextjs', 'security'],
+            presets: ['drizzle', 'react-native', 'nextjs', 'security', 'victory'],
             options: { typeAware: false, typeCheck: false },
             ignorePatterns: ['**/generated/**']
         });
@@ -106,6 +106,16 @@ try {
     ]) {
         assert.ok(codes.has(code), `Missing ${code}: ${[...codes].join(', ')}`);
     }
+
+    write(
+        'duplicate-utils.ts',
+        'export const dedupe = (items: number[]) => [...new Set(items)];\n'
+    );
+    const sharedUtils = lint('duplicate-utils.ts').filter(
+        ({ code }) => code === 'victory(prefer-shared-utils)'
+    );
+    assert.equal(sharedUtils.length, 1);
+    assert.equal(sharedUtils[0].severity, 'warning');
 
     write('safe.js', readFileSync(join(root, 'test/fixtures/safe.js.txt'), 'utf8'));
     assert.deepEqual(
@@ -160,6 +170,10 @@ try {
     );
     assert.ok(
         !lint('apps/server/checked.js').some(({ code }) => code.startsWith('security('))
+    );
+
+    assert.ok(
+        !lint('duplicate-utils.ts').some(({ code }) => code === 'victory(prefer-shared-utils)')
     );
 
     write(
@@ -253,7 +267,7 @@ try {
         import { createConfig } from '@vsokolov/oxc-config';
         import format from '@vsokolov/oxc-config/oxfmt';
         import { defineConfig } from 'oxfmt';
-        export const lint = createConfig({ presets: ['security'] });
+        export const lint = createConfig({ presets: ['security', 'victory'] });
         export const formatter = defineConfig({ ...format, semi: true });
     `
     );

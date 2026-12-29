@@ -56,6 +56,10 @@
         "./oxlint/security": {
             "types": "./src/oxlint/security.d.mts",
             "default": "./src/oxlint/security.mjs"
+        },
+        "./oxlint/victory": {
+            "types": "./src/oxlint/victory.d.mts",
+            "default": "./src/oxlint/victory.mjs"
         }
     },
     "publishConfig": {
