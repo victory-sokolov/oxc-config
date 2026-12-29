@@ -28,7 +28,7 @@ export default createConfig({
 });
 ```
 
-All presets are optional. The available names are `drizzle`, `nextjs`, `react-native`, and `security`. The helper deduplicates selected presets, built-in plugins and ignore patterns, applies base type-aware options at the root, and accepts local Oxlint options, settings, rules, globals and overrides. Local `plugins` and `ignorePatterns` are additive; local `rules` override the inherited rules. For custom `extends` chains or replacing the built-in plugin list, use Oxlint's `defineConfig` and the existing preset exports directly.
+All presets are optional. The available names are `drizzle`, `nextjs`, `react-native`, `security`, and `victory`. The helper deduplicates selected presets, built-in plugins and ignore patterns, applies base type-aware options at the root, and accepts local Oxlint options, settings, rules, globals and overrides. Local `plugins` and `ignorePatterns` are additive; local `rules` override the inherited rules. For custom `extends` chains or replacing the built-in plugin list, use Oxlint's `defineConfig` and the existing preset exports directly.
 
 For nested workspace configurations in monorepos, set `scope: 'workspace'` to leave root-only linting options in the root config:
 
@@ -77,6 +77,7 @@ Use only the presets appropriate for each workspace; they are intended to extend
 | `@vsokolov/oxc-config/oxlint/drizzle` | Require scoped mutations and detect unsafe SQL and mass assignment |
 | `@vsokolov/oxc-config/oxlint/nextjs` | Enable the built-in Next.js plugin and modern JSX transform |
 | `@vsokolov/oxc-config/oxlint/security` | Detect unsafe expressions, regular expressions and potentially unsafe Node.js calls |
+| `@vsokolov/oxc-config/oxlint/victory` | Prefer verified shared utility implementations |
 
 For an Expo / React Native workspace:
 
@@ -127,6 +128,40 @@ export default defineConfig({
 In monorepos, keep workspace paths, ignore patterns, and local suppressions in each workspace config. Import the root config as the first entry in `extends` if you need to inherit root-specific settings. Set the complete built-in `plugins` list if overriding it, as Oxlint replaces that list instead of merging it.
 
 When migrating an existing `.oxlintrc.json` to a TypeScript config, remove the old JSON config from that directory and run Oxlint to check for any stricter rules in the shared base. Do not ignore tests or disable correctness rules globally just to make a migration pass.
+
+## Victory custom rules
+
+Opt in to the `victory` preset in projects that use `@vsokolov/utils`:
+
+```ts
+import { createConfig } from '@vsokolov/oxc-config';
+
+export default createConfig({
+    presets: ['victory'],
+    rules: { 'victory/prefer-shared-utils': 'warn' }
+});
+```
+
+### `victory/prefer-shared-utils`
+
+Recommends existing exports from `@vsokolov/utils` (verified against v1.9.0) instead of duplicating their implementations:
+
+| Local implementation | Shared export |
+| --- | --- |
+| Named helper returning `[...new Set(items)]` or `Array.from(new Set(items))` | `unique` |
+| Named helper returning a promise that resolves after `setTimeout` | `wait` |
+| `isString`, `isNumber`, `isBoolean`, `isFunction` containing only the corresponding `typeof` comparison | Same name |
+
+```ts
+// Before
+const dedupe = (items: string[]) => [...new Set(items)];
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+// After
+import { unique as dedupe, wait as sleep } from '@vsokolov/utils';
+```
+
+The rule reports named local functions (declarations and variable initializers), not ordinary inline expressions or calls to shared utilities. It skips changed implementations and shadowed built-ins. It is intentionally advisory: custom Oxlint plugins cannot use TypeScript type information, so review parameter and return types before replacing a helper. No automatic fix is provided. Install `@vsokolov/utils` separately in consuming projects; this config does not add a runtime dependency. Do not select this preset in the shared utils package itself. Set the rule to `off` or use an inline Oxlint suppression for exceptions.
 
 ## Oxfmt
 

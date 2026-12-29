@@ -1,6 +1,6 @@
 import type { OxlintConfig } from 'oxlint';
 
-export type PresetName = 'drizzle' | 'nextjs' | 'react-native' | 'security';
+export type PresetName = 'drizzle' | 'nextjs' | 'react-native' | 'security' | 'victory';
 
 export type CreateConfigOptions = Omit<OxlintConfig, 'extends' | 'options'> & {
     presets?: readonly PresetName[];
