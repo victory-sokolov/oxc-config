@@ -28,7 +28,7 @@ export default createConfig({
 });
 ```
 
-All presets are optional. The available names are `drizzle`, `nextjs`, `react-native`, `security`, and `victory`. The helper deduplicates selected presets, built-in plugins and ignore patterns, applies base type-aware options at the root, and accepts local Oxlint options, settings, rules, globals and overrides. Local `plugins` and `ignorePatterns` are additive; local `rules` override the inherited rules. For custom `extends` chains or replacing the built-in plugin list, use Oxlint's `defineConfig` and the existing preset exports directly.
+All presets are optional. The available names are `drizzle`, `nextjs`, `react-native`, `react-query`, `react-web-api`, `security`, and `victory`. The helper deduplicates selected presets, built-in plugins and ignore patterns, applies base type-aware options at the root, and accepts local Oxlint options, settings, rules, globals and overrides. Local `plugins` and `ignorePatterns` are additive; local `rules` override the inherited rules. For custom `extends` chains or replacing the built-in plugin list, use Oxlint's `defineConfig` and the existing preset exports directly.
 
 For nested workspace configurations in monorepos, set `scope: 'workspace'` to leave root-only linting options in the root config:
 
@@ -73,6 +73,8 @@ Use only the presets appropriate for each workspace; they are intended to extend
 
 | Preset | Purpose |
 | --- | --- |
+| `@vsokolov/oxc-config/oxlint/react-query` | TanStack Query dependencies, stable clients, and subscription correctness |
+| `@vsokolov/oxc-config/oxlint/react-web-api` | Leaked interval and timeout cleanup in React effects |
 | `@vsokolov/oxc-config/oxlint/react-native` | React Native inline styles, color literals, redundant style arrays, and unused styles |
 | `@vsokolov/oxc-config/oxlint/drizzle` | Require scoped mutations and detect unsafe SQL and mass assignment |
 | `@vsokolov/oxc-config/oxlint/nextjs` | Enable the built-in Next.js plugin and modern JSX transform |
@@ -128,6 +130,35 @@ export default defineConfig({
 In monorepos, keep workspace paths, ignore patterns, and local suppressions in each workspace config. Import the root config as the first entry in `extends` if you need to inherit root-specific settings. Set the complete built-in `plugins` list if overriding it, as Oxlint replaces that list instead of merging it.
 
 When migrating an existing `.oxlintrc.json` to a TypeScript config, remove the old JSON config from that directory and run Oxlint to check for any stricter rules in the shared base. Do not ignore tests or disable correctness rules globally just to make a migration pass.
+
+## Application correctness
+
+The base preset explicitly enables type-aware warnings for unsafe type
+assertions, assignments, returns, arguments, member access and calls, plus
+an error for invalid native fetch options (for example a GET request with a
+body). These use native Oxlint rules rather than duplicating type checks with
+a structural matcher. Use `unknown` and runtime validation at external data
+boundaries where appropriate.
+
+For React applications using TanStack Query, opt into the existing ecosystem
+plugins:
+
+```ts
+import { createConfig } from '@vsokolov/oxc-config';
+
+export default createConfig({
+    presets: ['react-query', 'react-web-api']
+});
+```
+
+The two presets are independent. `react-query` enables exhaustive query-key
+dependencies and stable QueryClient instances as errors; rest destructuring
+and unstable dependencies are warnings. `react-web-api` warns about leaked
+intervals and timeouts in React effects. The presets use upstream plugins
+bundled with the config. They do not duplicate bespoke ast-grep checks.
+The TanStack rule requiring typed plugin analysis (`no-void-query-fn`) is
+not enabled because the current Oxlint JavaScript plugin interface does not
+provide that type information.
 
 ## Victory custom rules
 
