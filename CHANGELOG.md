@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.8.0](https://github.com/victory-sokolov/oxc-config/compare/v1.7.0...v1.8.0) (2026-12-29)
+
+
+### Features
+
+* generate registry for all shared utility exports ([c95a2a2](https://github.com/victory-sokolov/oxc-config/commit/c95a2a268ba73a85a4b6529c329c8da7ee952f9fa44fcc8187a188ab250b8298))
+
 # [1.7.0](https://github.com/victory-sokolov/oxc-config/compare/v1.6.0...v1.7.0) (2026-12-29)
 
 
