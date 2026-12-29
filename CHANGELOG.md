@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.9.0](https://github.com/victory-sokolov/oxc-config/compare/v1.8.0...v1.9.0) (2026-12-29)
+
+
+### Features
+
+* application correctness presets for React Query and React effects ([b182d23](https://github.com/victory-sokolov/oxc-config/commit/b182d23019345cfe4a49265efcab8c508cbec1fca3858c2d6a6df073e517af5d))
+
 # [1.8.0](https://github.com/victory-sokolov/oxc-config/compare/v1.7.0...v1.8.0) (2026-12-29)
 
 
