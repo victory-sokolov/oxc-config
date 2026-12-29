@@ -1,0 +1,74 @@
+name: Refresh shared-utils registry
+on:
+    schedule:
+        - cron: '17 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    pull-requests: write
+
+concurrency:
+    group: shared-utils-registry-update
+    cancel-in-progress: false
+
+jobs:
+    refresh:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  token: ${{ secrets.UTILS_REGISTRY_UPDATE_TOKEN || github.token }}
+
+            - name: Check published utils version
+              id: version
+              env:
+                  GH_TOKEN: ${{ secrets.UTILS_REGISTRY_UPDATE_TOKEN || github.token }}
+              run: |
+                  current=$(node -p "require('./src/oxlint/plugins/victory/shared-utils/registry.json').version")
+                  latest=$(npm view @vsokolov/utils version)
+                  if [[ "$latest" == "$current" ]]; then
+                      exit 0
+                  fi
+                  if [[ ! "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
+                      echo "Unexpected utils version: $latest" >&2
+                      exit 1
+                  fi
+                  branch="automation/shared-utils-registry-$latest"
+                  existing=$(gh pr list --head "$branch" --state all --json number --jq 'length')
+                  if [[ "$existing" != 0 ]]; then
+                      exit 0
+                  fi
+                  echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+            - uses: victory-sokolov/github-actions/.github/actions/node-deps-cache@main
+              if: steps.version.outputs.version != ''
+              with:
+                  package-manager: bun
+                  node-version: '24'
+
+            - name: Regenerate and validate
+              if: steps.version.outputs.version != ''
+              env:
+                  UTILS_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  bun run registry:generate "$UTILS_VERSION"
+                  bun run build
+                  bun run test:package
+
+            - name: Open registry refresh pull request
+              if: steps.version.outputs.version != ''
+              env:
+                  GH_TOKEN: ${{ secrets.UTILS_REGISTRY_UPDATE_TOKEN || github.token }}
+                  UTILS_VERSION: ${{ steps.version.outputs.version }}
+              run: |
+                  branch="automation/shared-utils-registry-$UTILS_VERSION"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git switch -c "$branch"
+                  git add src/oxlint/plugins/victory/shared-utils/registry.json
+                  git commit -m "feat: refresh shared-utils registry for v$UTILS_VERSION"
+                  git push -u origin "$branch"
+                  gh pr create --base main --head "$branch" \
+                      --title "feat: refresh shared-utils registry for v$UTILS_VERSION" \
+                      --body "Regenerated the callable-export registry from the published utils package. Build and packed-consumer validation passed."

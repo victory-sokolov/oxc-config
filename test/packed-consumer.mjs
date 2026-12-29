@@ -109,13 +109,25 @@ try {
 
     write(
         'duplicate-utils.ts',
-        'export const dedupe = (items: number[]) => [...new Set(items)];\n'
+        `import { readFile } from 'node:fs/promises';
+        export const dedupe = (items: number[]) => [...new Set(items)];
+        export const readJsonFile = async (filename: string) => JSON.parse(await readFile(filename, 'utf8'));
+        export const batches = (values: number[], width: number) => {
+            if (width <= 0) { return []; }
+            const result: number[][] = [];
+            for (let cursor = 0; cursor < values.length; cursor += width) {
+                result.push(values.slice(cursor, cursor + width));
+            }
+            return result;
+        };`
     );
     const sharedUtils = lint('duplicate-utils.ts').filter(
         ({ code }) => code === 'victory(prefer-shared-utils)'
     );
-    assert.equal(sharedUtils.length, 1);
-    assert.equal(sharedUtils[0].severity, 'warning');
+    assert.equal(sharedUtils.length, 3);
+    assert.ok(sharedUtils.every(finding => finding.severity === 'warning'));
+    assert.ok(sharedUtils.some(finding => finding.message.includes('importing chunk from @vsokolov/utils')));
+    assert.ok(sharedUtils.some(finding => finding.message.includes('importing readJsonFile from @vsokolov/utils/node')));
 
     write('safe.js', readFileSync(join(root, 'test/fixtures/safe.js.txt'), 'utf8'));
     assert.deepEqual(

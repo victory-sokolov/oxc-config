@@ -144,13 +144,9 @@ export default createConfig({
 
 ### `victory/prefer-shared-utils`
 
-Recommends existing exports from `@vsokolov/utils` (verified against v1.9.0) instead of duplicating their implementations:
+The rule uses a generated, versioned registry of every callable public export from `@vsokolov/utils` and `@vsokolov/utils/node`. The initial registry contains all 186 callable exports of v1.9.0, including array, string, HTTP, filesystem, and other utilities.
 
-| Local implementation | Shared export |
-| --- | --- |
-| Named helper returning `[...new Set(items)]` or `Array.from(new Set(items))` | `unique` |
-| Named helper returning a promise that resolves after `setTimeout` | `wait` |
-| `isString`, `isNumber`, `isBoolean`, `isFunction` containing only the corresponding `typeof` comparison | Same name |
+It compares normalized implementation AST fingerprints (ignoring formatting, TypeScript-only annotations, and renamed local bindings) and recognizes verified alternative implementations of `unique`, `wait`, and the simple type guards. It recommends the correct package entry point. Global names, imported binding origins, property names, literals, async/generator semantics and control flow are preserved. Tiny expressions only match an identically named helper unless an explicit alternative pattern applies.
 
 ```ts
 // Before
@@ -161,7 +157,30 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 import { unique as dedupe, wait as sleep } from '@vsokolov/utils';
 ```
 
-The rule reports named local functions (declarations and variable initializers), not ordinary inline expressions or calls to shared utilities. It skips changed implementations and shadowed built-ins. It is intentionally advisory: custom Oxlint plugins cannot use TypeScript type information, so review parameter and return types before replacing a helper. No automatic fix is provided. Install `@vsokolov/utils` separately in consuming projects; this config does not add a runtime dependency. Do not select this preset in the shared utils package itself. Set the rule to `off` or use an inline Oxlint suppression for exceptions.
+By default, the rule does not report name coincidences alone. To also get a lower-confidence advisory for exported utility names with matching required and total argument counts (including overloads and rest parameters):
+
+```ts
+export default createConfig({
+    presets: ['victory'],
+    rules: {
+        'victory/prefer-shared-utils': ['warn', { checkNames: true }]
+    }
+});
+```
+
+This optional mode does not compare parameter or return types. Even exact structural matches are advisory: custom Oxlint plugins lack type-aware analysis and cannot prove that external local helper implementations have identical semantics. Arbitrarily different implementations and renamed external dependencies may not match. No automatic fix is provided. Install `@vsokolov/utils` separately in consuming projects, and do not select this preset in the shared utils package itself. Set the rule to `off` or use an inline suppression for exceptions.
+
+#### Updating the registry
+
+```sh
+bun run registry:generate          # latest published version
+bun run registry:generate 1.9.0    # specific published version
+bun run registry:check            # regenerate pinned version in memory and verify consistency
+```
+
+The generator reads the published declaration files and original TypeScript embedded in the npm package's source maps, without executing the package or adding a runtime dependency. It uses the same AST normalizer as the lint rule. Commit the generated registry when updating it; the checked-in JSON is shipped with the config so regular linting and tests require no network access to the utils package.
+
+The **Refresh shared-utils registry** workflow checks weekly (or on manual dispatch) for a new published version, regenerates and validates the registry only when needed, and opens an update PR. To allow automatic PR creation, enable GitHub Actions' pull-request creation setting, or configure the optional `UTILS_REGISTRY_UPDATE_TOKEN` secret with a suitably scoped bot token that can push branches and open PRs. A bot token also lets the normal PR validation workflow trigger; the refresh workflow runs validation before opening its PR regardless.
 
 ## Oxfmt
 

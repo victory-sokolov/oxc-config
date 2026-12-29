@@ -120,3 +120,66 @@ test('supports local severity overrides', () => {
     assert.equal(diagnostics(source, 'error')[0].severity, 'error');
     assert.deepEqual(diagnostics(source, 'off'), []);
 });
+
+test('matches renamed chunk implementation including renamed loop variables', () => {
+    const source = `
+        export const splitIntoBatches = <T>(values: readonly T[], width: number): T[][] => {
+            if (width <= 0) { return []; }
+            const batches: T[][] = [];
+            for (let cursor = 0; cursor < values.length; cursor += width) {
+                batches.push(values.slice(cursor, cursor + width));
+            }
+            return batches;
+        };
+    `;
+    const result = diagnostics(source);
+    assert.equal(result.length, 1);
+    assert.match(result[0].message, /importing chunk from @vsokolov\/utils/);
+    assert.deepEqual(diagnostics(source.replace('width <= 0', 'width < 0')), []);
+});
+
+test('matches renamed groupBy implementation including local callback bindings', () => {
+    const source = `
+        const groupItems = (values, select) => {
+            const groups = {};
+            for (const value of values) {
+                const key = select(value);
+                if (!groups[key]) { groups[key] = []; }
+                groups[key].push(value);
+            }
+            return groups;
+        };
+    `;
+    const result = diagnostics(source);
+    assert.equal(result.length, 1);
+    assert.match(result[0].message, /importing groupBy from @vsokolov\/utils/);
+});
+
+test('recommends node entry point and distinguishes imported bindings', () => {
+    const source = `
+        import { readFile } from 'node:fs/promises';
+        export const readJsonFile = async (filename) => JSON.parse(await readFile(filename, 'utf8'));
+    `;
+    const result = diagnostics(source);
+    assert.equal(result.length, 1);
+    assert.match(result[0].message, /importing readJsonFile from @vsokolov\/utils\/node/);
+    assert.deepEqual(diagnostics(source.replace('node:fs/promises', './custom-fs')), []);
+});
+
+test('preserves property names and checks body rather than just function name', () => {
+    const source = "const addTrailingSlash = (value) => value.replace(/\\/?$/, '/');";
+    assert.match(diagnostics(source)[0].message, /importing addTrailingSlash/);
+    assert.deepEqual(diagnostics(source.replace('.replace(', '.replaceAll(')), []);
+});
+
+test('opt-in name and arity checks provide a distinct advisory message', () => {
+    const source = 'const debounce = (fn, delay) => customDebounce(fn, delay);';
+    assert.deepEqual(diagnostics(source), []);
+    const result = diagnostics(source, ['warn', { checkNames: true }]);
+    assert.equal(result.length, 1);
+    assert.match(result[0].message, /same name and argument count/);
+    assert.deepEqual(
+        diagnostics('const debounce = x => x;', ['warn', { checkNames: true }]),
+        [],
+    );
+});
