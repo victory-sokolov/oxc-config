@@ -41,6 +41,14 @@
             "types": "./src/oxlint/react-native.d.mts",
             "default": "./src/oxlint/react-native.mjs"
         },
+        "./oxlint/react-query": {
+            "types": "./src/oxlint/react-query.d.mts",
+            "default": "./src/oxlint/react-query.mjs"
+        },
+        "./oxlint/react-web-api": {
+            "types": "./src/oxlint/react-web-api.d.mts",
+            "default": "./src/oxlint/react-web-api.mjs"
+        },
         "./oxlint/drizzle": {
             "types": "./src/oxlint/drizzle.d.mts",
             "default": "./src/oxlint/drizzle.mjs"
@@ -66,8 +74,10 @@
         "access": "public"
     },
     "dependencies": {
+        "@tanstack/eslint-plugin-query": "^5.109.0",
         "@typescript-eslint/utils": "^8.72.2",
         "eslint-plugin-drizzle": "^0.2.3",
+        "eslint-plugin-react-web-api": "^5.30.10",
         "eslint-plugin-security": "^4.2.1",
         "eslint-plugin-sonarjs": "^4.2.3",
         "oxlint-plugin-drizzle-security": "^2.0.5",

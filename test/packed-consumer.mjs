@@ -51,6 +51,7 @@ try {
             devDependencies: {
                 '@vsokolov/oxc-config': 'file:./config.tgz',
                 oxlint: manifest.devDependencies.oxlint,
+                'oxlint-tsgolint': manifest.peerDependencies['oxlint-tsgolint'],
                 oxfmt: manifest.devDependencies.oxfmt,
                 typescript: manifest.devDependencies.typescript
             }
@@ -70,7 +71,7 @@ try {
         `
         import { createConfig } from '@vsokolov/oxc-config';
         export default createConfig({
-            presets: ['drizzle', 'react-native', 'nextjs', 'security', 'victory'],
+            presets: ['drizzle', 'react-native', 'nextjs', 'security', 'victory', 'react-query', 'react-web-api'],
             options: { typeAware: false, typeCheck: false },
             ignorePatterns: ['**/generated/**']
         });
@@ -128,6 +129,54 @@ try {
     assert.ok(sharedUtils.every(finding => finding.severity === 'warning'));
     assert.ok(sharedUtils.some(finding => finding.message.includes('importing chunk from @vsokolov/utils')));
     assert.ok(sharedUtils.some(finding => finding.message.includes('importing readJsonFile from @vsokolov/utils/node')));
+
+    write(
+        'application-unsafe.tsx',
+        `import { useEffect } from 'react';
+        import { useQuery, QueryClient } from '@tanstack/react-query';
+        export function Example({ id }: { id: string }) {
+            const client = new QueryClient();
+            const result = useQuery({ queryKey: ['items'], queryFn: () => fetch('/items/' + id) });
+            const { data, ...rest } = result;
+            useEffect(() => {
+                setInterval(() => console.log(id), 1000);
+                setTimeout(() => console.log(id), 1000);
+            }, [id]);
+            useEffect(() => { console.log(result); }, [result]);
+            return <div>{String(data)} {String(rest)} {String(client)}</div>;
+        }`
+    );
+    const applicationCodes = new Set(lint('application-unsafe.tsx').map(({ code }) => code));
+    for (const code of [
+        '@tanstack/query(stable-query-client)',
+        '@tanstack/query(exhaustive-deps)',
+        '@tanstack/query(no-rest-destructuring)',
+        '@tanstack/query(no-unstable-deps)',
+        'react-web-api(no-leaked-interval)',
+        'react-web-api(no-leaked-timeout)'
+    ]) {
+        assert.ok(applicationCodes.has(code), `Missing ${code}: ${[...applicationCodes].join(', ')}`);
+    }
+
+    write(
+        'application-safe.tsx',
+        `import { useEffect, useState } from 'react';
+        import { useQuery, QueryClient } from '@tanstack/react-query';
+        export function Example({ id }: { id: string }) {
+            const [client] = useState(() => new QueryClient());
+            const { data } = useQuery({ queryKey: ['items', id], queryFn: () => fetch('/items/' + id) });
+            useEffect(() => {
+                const interval = setInterval(() => console.log(id), 1000);
+                const timeout = setTimeout(() => console.log(id), 1000);
+                return () => { clearInterval(interval); clearTimeout(timeout); };
+            }, [id]);
+            return <div>{String(data)} {String(client)}</div>;
+        }`
+    );
+    assert.deepEqual(
+        lint('application-safe.tsx').filter(({ code }) => /^(?:@tanstack\/query|react-web-api)\(/.test(code)),
+        []
+    );
 
     write('safe.js', readFileSync(join(root, 'test/fixtures/safe.js.txt'), 'utf8'));
     assert.deepEqual(
@@ -279,7 +328,7 @@ try {
         import { createConfig } from '@vsokolov/oxc-config';
         import format from '@vsokolov/oxc-config/oxfmt';
         import { defineConfig } from 'oxfmt';
-        export const lint = createConfig({ presets: ['security', 'victory'] });
+        export const lint = createConfig({ presets: ['security', 'victory', 'react-query', 'react-web-api'] });
         export const formatter = defineConfig({ ...format, semi: true });
     `
     );
@@ -291,6 +340,64 @@ try {
         'NodeNext',
         'types.mts'
     ]);
+
+    write(
+        'oxlint.config.ts',
+        `import { createConfig } from '@vsokolov/oxc-config';
+        export default createConfig();`
+    );
+    write(
+        'tsconfig.json',
+        JSON.stringify({
+            compilerOptions: {
+                strict: true,
+                target: 'ES2024',
+                module: 'NodeNext',
+                moduleResolution: 'NodeNext',
+                lib: ['ES2024', 'DOM']
+            },
+            include: ['typed-unsafe.ts', 'typed-safe.ts']
+        })
+    );
+    write(
+        'typed-unsafe.ts',
+        `type User = { name: string };
+        export async function unsafeCast(response: Response) {
+            return (await response.json()) as User;
+        }
+        export async function unsafeReturn(response: Response): Promise<User> {
+            return response.json();
+        }
+        export async function unsafeAccess(response: Response) {
+            const value = await response.json();
+            return value.name;
+        }
+        export async function invalidFetch() {
+            return fetch('/items', { method: 'GET', body: 'invalid' });
+        }`
+    );
+    const typedCodes = new Set(lint('typed-unsafe.ts').map(({ code }) => code));
+    for (const code of [
+        'typescript(no-unsafe-type-assertion)',
+        'typescript(no-unsafe-return)',
+        'typescript(no-unsafe-assignment)',
+        'typescript(no-unsafe-member-access)',
+        'unicorn(no-invalid-fetch-options)'
+    ]) {
+        assert.ok(typedCodes.has(code), `Missing ${code}: ${[...typedCodes].join(', ')}`);
+    }
+    write(
+        'typed-safe.ts',
+        `export async function read(response: Response): Promise<string> {
+            const value: unknown = await response.json();
+            if (typeof value !== 'string') throw new TypeError('Expected string');
+            return value;
+        }`
+    );
+    assert.deepEqual(
+        lint('typed-safe.ts').filter(({ code }) => code.startsWith('typescript(no-unsafe')),
+        []
+    );
 
     console.log(
         'Packed consumer: plugin resolution, rule diagnostics, nested ignores, formatter and types passed.'

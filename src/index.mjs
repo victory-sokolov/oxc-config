@@ -2,6 +2,8 @@ import drizzle from './oxlint/drizzle.mjs';
 import baseConfig from './oxlint/index.mjs';
 import nextjs from './oxlint/nextjs.mjs';
 import reactNative from './oxlint/react-native.mjs';
+import reactQuery from './oxlint/react-query.mjs';
+import reactWebApi from './oxlint/react-web-api.mjs';
 import security from './oxlint/security.mjs';
 import victory from './oxlint/victory.mjs';
 
@@ -9,6 +11,8 @@ const presets = {
     drizzle,
     nextjs,
     'react-native': reactNative,
+    'react-query': reactQuery,
+    'react-web-api': reactWebApi,
     security,
     victory
 };
